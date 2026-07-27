@@ -101,14 +101,26 @@ asset_path: /rails/public/assets
 builder:
   arch: amd64
 
-  # Build SEMPRE no servidor (local: false + remote): quem deploya (desktop OU
-  # o próprio LXC) só dispara — o build/push roda no buildkit do LXC.
-  # ⚠️ O buildkit NÃO lê insecure-registries do daemon: o builder buildx é
-  # PRÉ-CRIADO com .kamal/buildkitd.toml (http=true pro registry) usando o
-  # nome exato que o Kamal deriva da URL ("kamal-remote-ssh---root-<HOST>",
-  # com pontos virando hífens) — o Kamal reusa builders existentes. Ver docs/deploy.md.
-  remote: ssh://root@<%= ENV.fetch("PONTO_DEPLOY_HOST", "10.0.0.10") %>
-  local: false
+  # BUILD LOCAL (27/07): o desktop é MUITO mais rápido que o LXC. Buildamos aqui e
+  # damos push da imagem pro registry do servidor. Deploy ~30s (era ~260s medidos).
+  #
+  # driver "docker" usa o buildkit embutido no daemon, que HERDA o insecure-registries
+  # do daemon.json. O driver padrão "docker-container" é isolado e ignora, causando
+  # "HTTP response to HTTPS client" no push.
+  #
+  # ⚠️ REQUER no daemon.json de quem builda (ver docs/deploy.md):
+  #     "insecure-registries": ["<PONTO_DEPLOY_HOST>:5555"]
+  #
+  # ⚠️ TRADE-OFF ACEITO: deploy disparado de DENTRO do LXC deixa de funcionar (ele
+  # buildaria em si mesmo, sem o daemon local do desktop). Deployamos só do desktop.
+  # Pra voltar ao build no servidor: `remote: ssh://root@<host>` + `local: false`,
+  # e o builder buildx pré-criado com .kamal/buildkitd.toml (o buildkit remoto NÃO
+  # lê insecure-registries do daemon).
+  #
+  # NÃO usar `cache: type: registry` com o driver docker: "Cache export is not
+  # supported for the docker driver". O cache de layers do daemon local já acelera
+  # builds repetidos.
+  driver: docker
 
   # # Build image via remote server (useful for faster amd64 builds on arm64 computers)
   # remote: ssh://docker@docker-builder-server
