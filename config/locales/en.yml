@@ -813,6 +813,11 @@ en:
     metrics:
       aria: "Period totals"
       total: "Total"
+      forecast: "Projected amount"
+    forecast:
+      legend:
+        one: "Projection: assumes %{count} more workday at %{average}/day, your average for the period."
+        other: "Projection: assumes %{count} more workdays at %{average}/day, your average for the period."
     sections:
       summary: "Summary"
       detailed: "Detailed"

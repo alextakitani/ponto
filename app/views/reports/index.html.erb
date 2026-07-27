@@ -50,7 +50,25 @@
       <span class="report-metric__label muted"><%= t("common.labels.amount") %></span>
       <span class="report-metric__value tabular-nums" data-total="amount"><%= report_amounts(@report.totals.amounts) %></span>
     </div>
+
+    <%# Previsão (27/07): só existe com o período EM ABERTO — o PORO devolve nil pra
+        período fechado, sem dias úteis à frente ou sem registro. Cor própria porque é
+        estimativa, não fato; a legenda abaixo diz as premissas. %>
+    <% if @report.forecast %>
+      <div class="report-metric report-metric--forecast">
+        <span class="report-metric__label muted"><%= t("reports.metrics.forecast") %></span>
+        <span class="report-metric__value report-metric__value--forecast tabular-nums" data-total="forecast"><%= report_amounts(@report.forecast.amounts) %></span>
+      </div>
+    <% end %>
   </section>
+
+  <% if @report.forecast %>
+    <p class="report-forecast-note muted">
+      <%= t("reports.forecast.legend",
+            count: @report.forecast.remaining_workdays,
+            average: report_duration_compact(@report.forecast.average_seconds)) %>
+    </p>
+  <% end %>
 </header>
 
 <%# Página única (07/07): resumo em cima, detalhado embaixo. Período vazio ganha UM

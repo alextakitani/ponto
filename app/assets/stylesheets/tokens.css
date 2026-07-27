@@ -75,6 +75,11 @@
   --color-danger: light-dark(#d20f39, #f38ba8);           /* Red do Catppuccin (AA) */
   --color-weekend: light-dark(#fe640b, #fab387);          /* Peach — barras de sáb/dom no report (pedido 07/07) */
   --color-on-danger: light-dark(#ffffff, #11111b);
+  /* Sky do Catppuccin — previsão no report (27/07). FIXO de propósito: o acento é
+     trocável pelo usuário (teal/mauve/blue/green/peach/pink), então derivar dele
+     faria a previsão sumir dentro da própria UI em alguns temas; Peach já é o
+     --color-weekend das barras. Sky não colide com nenhum dos dois. */
+  --color-forecast: light-dark(#0c7c9c, #89dceb);
 
   /* Anel de foco (acento translúcido) */
   --focus-ring: 0 0 0 3px light-dark(rgba(13, 115, 121, 0.30), rgba(148, 226, 213, 0.35));

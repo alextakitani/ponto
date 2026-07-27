@@ -45,6 +45,19 @@ class Report
     @groups ||= Grouping.new(rows: rows, group_by: group_by).groups
   end
 
+  # Previsão de fechamento (27/07/2026): só existe com o período EM ABERTO. nil quando
+  # não se aplica — a view checa presença. Memoiza inclusive o nil (`defined?`).
+  def forecast
+    return @forecast if defined?(@forecast)
+
+    @forecast = Forecast.build(
+      rows: rows,
+      period: period,
+      today: Time.current.in_time_zone(time_zone).to_date,
+      time_zone: time_zone
+    )
+  end
+
   private
     # 1 query SQL base (Q58): bolha do user, SÓ finalizados (Q57), dentro do período,
     # filtros no banco, includes contra N+1. Rounding/corte-de-dia/agrupamento

@@ -4,6 +4,13 @@ module ReportsHelper
     tracker_duration(seconds)
   end
 
+  # Duração COMPACTA "8h02" pra prosa (legenda da previsão). O HH:MM:SS do cronômetro
+  # é preciso demais pra uma média — "a 08:02:00/dia" lê como marcação, não como ritmo.
+  def report_duration_compact(seconds)
+    total_minutes = seconds.to_i / 60
+    format("%dh%02d", total_minutes / 60, total_minutes % 60)
+  end
+
   # Data + hora no fuso do user, sem depender de I18n.l (não há formato :short definido
   # nos locales — o app formata datas via strftime, como o tracker).
   def report_datetime(timestamp)

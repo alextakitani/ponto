@@ -232,6 +232,17 @@
   font-weight: var(--weight-semibold);
 }
 
+/* Previsão (27/07): cor própria pra separar estimativa de fato. */
+.report-metric__value--forecast {
+  color: var(--color-forecast);
+}
+
+/* Legenda das premissas da previsão: quantos dias úteis, a que média. */
+.report-forecast-note {
+  padding-top: var(--space-2);
+  font-size: var(--text-xs);
+}
+
 /* --- Seções ---------------------------------------------------------------- */
 .report-section {
   margin-top: var(--space-6);
@@ -611,6 +622,17 @@
   }
 
   .report-metric:last-child {
+    text-align: right;
+  }
+
+  /* Com previsão são 4 métricas: 2×2 em vez de espremer numa fila só. A 2ª de cada
+     fila encosta na direita, mantendo o alinhamento da coluna de números. */
+  .report-metrics:has(.report-metric--forecast) {
+    grid-template-columns: auto auto;
+    row-gap: var(--space-3);
+  }
+
+  .report-metrics:has(.report-metric--forecast) .report-metric:nth-child(even) {
     text-align: right;
   }
 

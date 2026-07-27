@@ -812,6 +812,11 @@ pt-BR:
     metrics:
       aria: "Totais do período"
       total: "Total"
+      forecast: "Valor previsto"
+    forecast:
+      legend:
+        one: "Previsão: considera mais %{count} dia útil a %{average}/dia, sua média no período."
+        other: "Previsão: considera mais %{count} dias úteis a %{average}/dia, sua média no período."
     sections:
       summary: "Resumo"
       detailed: "Detalhado"
