@@ -36,61 +36,6 @@
     <%= render "reports/filters", report: @report, filter_options: @filter_options %>
   </div>
 
-  <%# Métricas do topo (Q21): Total · Faturável · Amount por moeda (Q43). %>
-  <section class="report-metrics" aria-label="<%= t("reports.metrics.aria") %>">
-    <div class="report-metric">
-      <span class="report-metric__label muted"><%= t("reports.metrics.total") %></span>
-      <span class="report-metric__value tabular-nums" data-total="duration"><%= report_duration(@report.totals.duration_seconds) %></span>
-    </div>
-    <div class="report-metric">
-      <span class="report-metric__label muted"><%= t("common.labels.billable") %></span>
-      <span class="report-metric__value tabular-nums" data-total="billable"><%= report_duration(@report.totals.billable_seconds) %></span>
-    </div>
-    <div class="report-metric">
-      <span class="report-metric__label muted"><%= t("common.labels.amount") %></span>
-      <span class="report-metric__value tabular-nums" data-total="amount"><%= report_amounts(@report.totals.amounts) %></span>
-    </div>
-
-    <%# Previsão (27/07): só existe com o período EM ABERTO — o PORO devolve nil pra
-        período fechado, sem dias úteis à frente ou sem registro. Cor própria porque é
-        estimativa, não fato; a legenda abaixo diz as premissas. %>
-    <% if @report.forecast %>
-      <div class="report-metric report-metric--forecast">
-        <span class="report-metric__label muted"><%= t("reports.metrics.forecast") %></span>
-        <span class="report-metric__value report-metric__value--forecast tabular-nums" data-total="forecast"><%= report_amounts(@report.forecast.amounts) %></span>
-      </div>
-    <% end %>
-  </section>
-
-  <% if @report.forecast %>
-    <p class="report-forecast-note muted">
-      <%= t("reports.forecast.legend",
-            count: @report.forecast.remaining_workdays,
-            average: report_duration_compact(@report.forecast.average_seconds)) %>
-    </p>
-  <% end %>
 </header>
 
-<%# Página única (07/07): resumo em cima, detalhado embaixo. Período vazio ganha UM
-    empty-state aqui — os partials assumem rows presentes (senão empilharia dois). %>
-<% if @report.rows.any? %>
-  <%# Wrapper do report_day_controller: precisa enxergar o gráfico de barras (no
-      Summary) E a tabela Detailed pra sincronizar destaque barra ↔ linhas do dia. %>
-  <div data-controller="report-day">
-    <section class="report-section" aria-labelledby="report-summary-title">
-      <h2 id="report-summary-title"><%= t("reports.sections.summary") %></h2>
-      <%= render "reports/summary", report: @report, group_by: @report.group_by %>
-    </section>
-
-    <section class="report-section" aria-labelledby="report-detailed-title">
-      <h2 id="report-detailed-title"><%= t("reports.sections.detailed") %></h2>
-      <%= render "reports/detailed", report: @report %>
-    </section>
-  </div>
-<% else %>
-  <div class="empty-state">
-    <%= icon("chart-column", size: 40) %>
-    <h2><%= t("reports.empty.title") %></h2>
-    <p class="muted"><%= t("reports.empty.description") %></p>
-  </div>
-<% end %>
+<%= render "reports/body" %>

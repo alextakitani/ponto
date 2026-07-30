@@ -1,9 +1,19 @@
 # CRUD de TimeEntry (Fatia 3.1). Controller fino: escopo por Current.user via
 # `authorized_scope`, autorização via policy e lógica de start/stop mantida FORA
 # daqui no `TimersController`.
+#
+# Editar/excluir entry a partir do RELATÓRIO (Fatia 5.3): as mesmas ações servem os
+# dois contextos (tracker e report). O contexto viaja num hidden `report_context=1`
+# nos forms/botões da tabela Detailed, junto com o recorte (`ReportData#build_period`
+# etc. leem os MESMOS nomes de params que a URL do relatório usa). Quando presente,
+# a resposta troca de alvo: em vez de `tracker_entries`/`timer_bar`, substitui
+# `report_body` inteiro (métricas+donut+barras+tabela) — os totais do topo precisam
+# sempre bater com o que a tabela mostra, então um replace parcial (só a linha) não
+# basta. `include ReportData` dá a montagem do Report pro `report_body`.
 class TimeEntriesController < ApplicationController
   layout "app"
   include TrackerData
+  include ReportData
   include EntryTags
 
   before_action :set_time_entry, only: %i[show edit update destroy]
@@ -25,21 +35,47 @@ class TimeEntriesController < ApplicationController
   end
 
   def edit
+    # Monta @period/@report (mesmo sem mudar os totais) só pra o partial da linha
+    # reemitir o recorte atual nos hidden fields do form (Salvar/Cancelar).
+    load_report_body if report_context?
+
+    respond_to do |format|
+      # Editar a partir da tabela Detailed (Fatia 5.3): a linha vira um form inline,
+      # mesmo padrão do "Renomear" de Task (link GET + turbo_stream: true). No
+      # tracker a edição inline usa Turbo FRAME (dom_id do time_entry, HTML) — o
+      # `format.turbo_stream` só pode ser REGISTRADO no contexto report: um bloco
+      # sem `render` explícito ainda conta como "formato aceito" pro Rails, então
+      # condicionar só o CONTEÚDO do bloco (em vez da chamada) quebrava o tracker
+      # com 406 (o Accept do frame também inclui turbo-stream).
+      format.turbo_stream { render "time_entries/report_edit" } if report_context?
+      format.html
+    end
   end
 
   def show
+    # Cancelar a edição inline do report: repõe o corpo inteiro no estado normal
+    # (os dados não mudaram — só a UI volta a ler). Recarrega via `report_body`
+    # (mesmo alvo do update/destroy) em vez de reconstruir só a Row: evita
+    # duplicar a lógica de rounding/time_zone do Report pra montar uma Row avulsa.
+    load_report_body if report_context?
+
     respond_to do |format|
       format.html do
         if turbo_frame_request?
-          # Render isolado da linha (ex.: Cancelar da edição): fora do grupo do dia
-          # não há overlapping_ids calculado — consulta a sobreposição DESTA entry
-          # direto (exists?, barato), senão o badge sumia com o conflito de pé.
+          # Render isolado da linha (ex.: Cancelar da edição do TRACKER): fora do
+          # grupo do dia não há overlapping_ids calculado — consulta a sobreposição
+          # DESTA entry direto (exists?, barato), senão o badge sumia com o
+          # conflito de pé.
           overlapping = @time_entry.overlapping_entries.exists? ? Set[@time_entry.id] : Set.new
           render partial: "time_entries/frame",
                  locals: { time_entry: @time_entry, overlapping_ids: overlapping },
                  layout: false
         end
       end
+      # Ver comentário do `edit`: o formato só pode ser REGISTRADO no contexto
+      # report, senão um GET do tracker (que também aceita turbo-stream) cairia
+      # aqui sem `render` e devolveria 406.
+      format.turbo_stream { render "time_entries/report_reload" } if report_context?
       format.json { render :show }
     end
   end
@@ -69,15 +105,24 @@ class TimeEntriesController < ApplicationController
 
   def update
     if save_entry_with_tags(@time_entry, time_entry_update_params)
-      load_tracker_day_groups
-      # A barra do timer precisa re-renderizar quando a entry EDITADA é a que está
-      # rodando (mudou projeto/tag/started_at) — senão a lista atualiza mas a barra
-      # fica com o conteúdo velho (bug do print). Só nesse caso: editar uma entry
-      # PARADA não mexe na barra. Mesmo racional do destroy (@timer_bar_stale).
-      @timer_bar_stale = @time_entry.ended_at.nil?
-      @current_timer = @time_entry if @timer_bar_stale
       respond_to do |format|
-        format.turbo_stream
+        format.turbo_stream do
+          if report_context?
+            # Report (Fatia 5.3): recarrega o relatório INTEIRO no mesmo recorte —
+            # os totais do topo têm que bater com a tabela (ver `report_body`).
+            load_report_body
+            render "time_entries/report_reload"
+          else
+            load_tracker_day_groups
+            # A barra do timer precisa re-renderizar quando a entry EDITADA é a que
+            # está rodando (mudou projeto/tag/started_at) — senão a lista atualiza
+            # mas a barra fica com o conteúdo velho (bug do print). Só nesse caso:
+            # editar uma entry PARADA não mexe na barra. Mesmo racional do destroy.
+            @timer_bar_stale = @time_entry.ended_at.nil?
+            @current_timer = @time_entry if @timer_bar_stale
+            render :update
+          end
+        end
         format.html do
           if turbo_frame_request?
             render partial: "time_entries/frame", locals: { time_entry: @time_entry }, layout: false
@@ -88,7 +133,14 @@ class TimeEntriesController < ApplicationController
         format.json { render :show }
       end
     else
+      load_report_body if report_context?
+
       respond_to do |format|
+        # Erro de validação no CONTEXTO REPORT: turbo_stream troca a linha pelo form
+        # com os erros (mesmo padrão do `edit`/`report_edit`). O tracker edita a
+        # entry via Turbo FRAME — mesmo mandando Accept turbo-stream, sem este
+        # branch condicional o Rails cairia aqui também e quebraria o frame.
+        format.turbo_stream { render "time_entries/report_edit", status: :unprocessable_entity } if report_context?
         format.html { render :edit, status: :unprocessable_entity }
         format.json { render_errors(@time_entry) }
       end
@@ -98,14 +150,22 @@ class TimeEntriesController < ApplicationController
   def destroy
     # A barra do timer só muda se a entry deletada era a RODANDO — deletar entry
     # parada não pode reescrever a barra (o rewrite re-anima o conteúdo e apaga o
-    # que o usuário tiver digitado no form ocioso).
+    # que o usuário tiver digitado no form ocioso). Só importa fora do report (que
+    # nem mostra a barra).
     @timer_bar_stale = @time_entry.ended_at.nil?
     @time_entry.destroy
-    load_tracker_day_groups
-    @current_timer = authorized_scope(TimeEntry.all).find_by(ended_at: nil)
 
     respond_to do |format|
-      format.turbo_stream
+      format.turbo_stream do
+        if report_context?
+          load_report_body
+          render "time_entries/report_reload"
+        else
+          load_tracker_day_groups
+          @current_timer = authorized_scope(TimeEntry.all).find_by(ended_at: nil)
+          render :destroy
+        end
+      end
       format.html { redirect_to home_path(page: tracker_page_param), notice: t("time_entries.destroy.destroyed") }
       format.json { head :no_content }
     end

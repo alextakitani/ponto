@@ -1,0 +1,47 @@
+<%# Linha de edição inline do Detailed (Fatia 5.3): substitui a <tr> de leitura
+    (reports/_detailed_row) por um form dentro de UMA <td colspan> — form dentro de
+    <table> só é HTML válido assim (não dá pra soltar um <form> entre <tr>s). Reusa
+    os campos comuns via `time_entries/fields` (mesmos do tracker); layout próprio
+    porque aqui é uma célula de tabela, não o grid do tracker.
+    Rounding (Q56): o formulário edita SEMPRE `time_entry` (valores REAIS), nunca
+    `row.duration_seconds` (arredondado) — `time_entries/fields` já lê do model. %>
+<tr id="<%= dom_id(time_entry, :report) %>" class="report-detailed__edit-row">
+  <td colspan="9">
+    <%= form_with model: time_entry, url: time_entry_path(time_entry),
+          class: "report-detailed__edit-form",
+          data: {
+            controller: "#{"duration-fields " if time_entry.ended_at?}dirty-form",
+            dirty_form_message_value: t("time_entries.form.unsaved_warning"),
+            action: "change->dirty-form#markDirty input->dirty-form#markDirty submit->dirty-form#allowLeave"
+          } do |form| %>
+      <%= hidden_field_tag :report_context, 1 %>
+      <%# Reenvia o recorte atual pra o save recarregar o relatório no MESMO
+          período/filtros/rounding/group_by — não no default (ver ReportData). %>
+      <% to_form_params(report_context_params(report)).each do |param| %>
+        <%= hidden_field_tag param[:name], param[:value] %>
+      <% end %>
+
+      <% if time_entry.errors.any? %>
+        <div class="form-errors" role="alert">
+          <ul>
+            <% time_entry.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="report-detailed__edit-grid">
+        <%= render "time_entries/fields", form:, time_entry: %>
+      </div>
+
+      <%= render "time_entries/tags_fields", form:, time_entry: %>
+
+      <div class="form-actions">
+        <%= form.submit t("common.actions.save"), class: "btn btn--sm" %>
+        <%= link_to t("common.actions.cancel"), time_entry_path(time_entry, report_context: 1, **report_context_params(report)),
+              class: "btn btn--quiet btn--sm", data: { turbo_stream: true, action: "dirty-form#confirmLeave" } %>
+      </div>
+    <% end %>
+  </td>
+</tr>

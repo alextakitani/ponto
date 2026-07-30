@@ -1,0 +1,96 @@
+<%# Uma linha do Detailed (Fatia 5.3): estado de LEITURA. `id` próprio (dom_id com
+    o namespace "report") pra o turbo_stream endereçar — distinto do dom_id usado
+    pelo tracker (mesmo TimeEntry pode, em teoria, estar em ambas as telas). A
+    edição "Editar" troca esta <tr> pelo form (`reports/_detailed_row_form`) via
+    turbo_stream — Frame não serve aqui: <turbo-frame> não é filho válido de
+    <tbody> (form dentro de <table> só é HTML válido dentro de uma <td>). %>
+<tr id="<%= dom_id(row.entry, :report) %>" <%= tag.attributes(data: { entry_id: row.entry.id, date: row.date.iso8601 }) %>>
+  <td>
+    <%# Mesmo padrão do tracker: trunca com ellipsis; title no mouseover,
+        tap/Tab foca e expande (focus-toggle reverte no 2º toque). %>
+    <% if row.description.present? %>
+      <%= tag.span row.description, class: "report-detailed__desc",
+            title: row.description, tabindex: "0",
+            data: { controller: "focus-toggle",
+                    action: "pointerdown->focus-toggle#pointerdown click->focus-toggle#click" } %>
+    <% else %>
+      <span class="muted"><%= t("tracker.no_description") %></span>
+    <% end %>
+  </td>
+  <td>
+    <% if row.project %>
+      <span class="project-dot" style="background-color: <%= row.project.color %>" aria-hidden="true"></span>
+      <%= row.project.name %>
+    <% else %>
+      <span class="muted"><%= t("tracker.no_project") %></span>
+    <% end %>
+  </td>
+  <td><%= row.client&.name || content_tag(:span, t("tracker.no_client"), class: "muted") %></td>
+  <td><%= row.task&.name || content_tag(:span, t("common.none"), class: "muted") %></td>
+  <%# Horários; a data só aparece quando o entry cruza a meia-noite (o dia
+      normal já está no cabeçalho do grupo). %>
+  <td class="report-detailed__num report-detailed__time tabular-nums">
+    <span><%= report_entry_times(row) %></span>
+    <% if (date_range = report_entry_date_range(row)) %>
+      <span class="report-detailed__date muted"><%= date_range %></span>
+    <% end %>
+  </td>
+  <td class="report-detailed__num"><%= row.billable? ? t("common.yes") : t("common.no") %></td>
+  <td class="report-detailed__num tabular-nums"><%= report_duration(row.duration_seconds) %></td>
+  <td class="report-detailed__num tabular-nums">
+    <% if row.amount_cents.positive? %>
+      <%= Money.new(row.amount_cents, row.currency).format %>
+    <% else %>
+      <span class="muted"><%= t("common.none") %></span>
+    <% end %>
+  </td>
+  <td class="report-detailed__actions">
+    <%# Editar/Excluir/Dividir (SEM Duplicar — o dono cortou: duplicar dispara um
+        timer novo, não faz sentido no relatório). `report_context_params` reenvia
+        o recorte atual (período/filtros/rounding/group_by) pra ação recarregar o
+        relatório no MESMO recorte, não no default. %>
+    <details class="row-menu" data-controller="menu">
+      <summary class="btn btn--quiet btn--sm" aria-label="<%= t("time_entries.entry.actions_label", description: row.description.presence || t("tracker.no_description")) %>">
+        <%= icon("ellipsis-vertical") %>
+      </summary>
+      <div class="row-menu__items">
+        <%= link_to edit_time_entry_path(row.entry, report_context: 1, **report_context_params(report)),
+              class: "btn btn--quiet", data: { turbo_stream: true } do %>
+          <%= icon("pencil") %>
+          <%= t("common.actions.edit") %>
+        <% end %>
+
+        <% if row.entry.ended_at? %>
+          <%# Dividir (Q48): mesmo padrão do tracker, form inline no <details>. %>
+          <details class="row-menu__split">
+            <summary class="btn btn--quiet">
+              <%= icon("scissors") %>
+              <%= t("time_entries.entry.split") %>
+            </summary>
+            <%= form_with url: time_entry_split_path(row.entry), class: "row-menu__split-form" do %>
+              <%= hidden_field_tag :report_context, 1 %>
+              <%# Reenvia o recorte atual (período/filtros/rounding/group_by) pra o
+                  split recarregar o relatório no MESMO recorte, não no default.
+                  `to_form_params` é o mesmo mecanismo do button_to/form_with pra
+                  serializar Hash/Array em hidden fields (client_ids[] etc). %>
+              <% to_form_params(report_context_params(report)).each do |param| %>
+                <%= hidden_field_tag param[:name], param[:value] %>
+              <% end %>
+              <label for="report_split_cut_<%= row.entry.id %>" class="muted"><%= t("time_entries.entry.cut_at") %></label>
+              <input type="datetime-local" id="report_split_cut_<%= row.entry.id %>"
+                     name="split[cut]" step="1" value="<%= tracker_split_default(row.entry) %>">
+              <%= submit_tag t("time_entries.entry.split"), class: "btn btn--sm" %>
+            <% end %>
+          </details>
+        <% end %>
+
+        <%= button_to time_entry_path(row.entry), method: :delete, class: "btn btn--danger",
+              params: { report_context: 1, **report_context_params(report) },
+              data: { turbo_confirm: t("time_entries.entry.delete_confirm") } do %>
+          <%= icon("trash-2") %>
+          <%= t("common.actions.delete") %>
+        <% end %>
+      </div>
+    </details>
+  </td>
+</tr>

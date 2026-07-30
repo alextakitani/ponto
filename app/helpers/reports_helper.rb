@@ -129,6 +129,27 @@ module ReportsHelper
     }
   end
 
+  # Recorte COMPLETO do relatório (período resolvido + filtros + rounding + group_by),
+  # pra reenviar como hidden fields nas ações de TimeEntry disparadas a partir da
+  # tabela Detailed (editar/excluir/dividir — ver time_entries/*.turbo_stream.erb).
+  # Sem isto, salvar/excluir uma entry a partir do relatório reconstruiria a tela no
+  # período DEFAULT (mês corrente) em vez do recorte que o usuário estava vendo.
+  def report_context_params(report)
+    report_period_params(report.period).merge(
+      client_ids: report.filters.client_ids,
+      project_ids: report.filters.project_ids,
+      task_ids: report.filters.task_ids,
+      tag_ids: report.filters.tag_ids,
+      billable: billable_query_value(report.filters.billable),
+      description: report.filters.description,
+      group_by: report.group_by&.first,
+      group_by_2: report.group_by&.second,
+      rounding: report.rounding.on? ? "on" : nil,
+      rounding_block: report.rounding.on? ? report.rounding.block : nil,
+      rounding_direction: report.rounding.on? ? report.rounding.direction : nil
+    ).compact_blank
+  end
+
   # Eixo Y do gráfico de barras, estilo Clockify: o topo do eixo é o pico arredondado
   # pra cima num múltiplo "redondo" de horas, e devolvemos os ticks (marcações de hora
   # + a altura % de cada um) pra desenhar as linhas de grade. Zero → eixo vazio.
@@ -172,6 +193,14 @@ module ReportsHelper
 
     def report_query_parameters
       request.query_parameters.deep_symbolize_keys.except(:view)
+    end
+
+    # Inverso de ReportsController#billable_param: true/false/nil → "true"/"false"/nil.
+    def billable_query_value(billable)
+      case billable
+      when true  then "true"
+      when false then "false"
+      end
     end
 
   public

@@ -540,6 +540,29 @@
   outline-offset: -2px;
 }
 
+/* --- Edição inline na tabela (Fatia 5.3) ------------------------------------ */
+/* Coluna do menu ⋮: estreita, sem quebrar layout — mesma largura reservada do
+   tracker (ver .tracker-entry__actions .row-menu). */
+.report-detailed__actions {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Linha de edição: o form vive dentro de UMA <td colspan> (form dentro de <table>
+   só é HTML válido assim). Fundo sutil de acento pra marcar "editando", como o
+   tracker (.tracker-entry--editing). */
+.report-detailed__edit-row td {
+  padding: var(--space-3);
+  background-color: color-mix(in srgb, var(--color-accent) 4%, var(--color-surface));
+}
+
+.report-detailed__edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
 /* --- Mobile (≤48rem) — o relatório nunca tinha adaptado -------------------- */
 @media (max-width: 48rem) {
   .report-header {
@@ -667,14 +690,15 @@
 
   /* Linha em 3 andares SEM torre à direita (decisão do dono 07/07): duração e
      valor à direita (um por linha), horário como metadado quieto à esquerda na
-     3ª linha. A data vive no cabeçalho do dia. */
+     3ª linha. A data vive no cabeçalho do dia. O ⋮ (Fatia 5.3) entra na MESMA
+     1ª linha, depois da duração — 4ª coluna só pra ele. */
   .report-detailed tr {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "desc desc dur"
-      "proj cli  val"
-      "time time time";
+      "desc desc dur  menu"
+      "proj cli  val  val"
+      "time time time time";
     column-gap: var(--space-2);
     row-gap: 2px;
     padding: var(--space-2) 0;
@@ -692,6 +716,22 @@
     width: auto;
   }
 
+  /* Linha de edição (Fatia 5.3) também foge do grid de 4 colunas — é um bloco
+     único com o form empilhado, como o cabeçalho do dia. */
+  .report-detailed tr.report-detailed__edit-row {
+    display: block;
+    padding: 0;
+  }
+
+  .report-detailed__edit-row td {
+    display: block;
+    width: auto;
+  }
+
+  .report-detailed__edit-grid {
+    grid-template-columns: 1fr;
+  }
+
   .report-detailed td {
     display: block;
     padding: 0;
@@ -699,13 +739,14 @@
   }
 
   /* Células por posição: 1 descrição · 2 projeto · 3 cliente · 4 tarefa (fora) ·
-     5 tempo · 6 faturável (fora) · 7 duração · 8 valor. */
+     5 tempo · 6 faturável (fora) · 7 duração · 8 valor · 9 ações (⋮, Fatia 5.3). */
   .report-detailed td:nth-child(1) { grid-area: desc; }
   .report-detailed td:nth-child(2) { grid-area: proj; white-space: nowrap; }
   .report-detailed td:nth-child(3) { grid-area: cli; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-subtle); }
   .report-detailed td:nth-child(5) { grid-area: time; text-align: left; }
   .report-detailed td:nth-child(7) { grid-area: dur; }
   .report-detailed td:nth-child(8) { grid-area: val; text-align: right; }
+  .report-detailed td:nth-child(9) { grid-area: menu; }
 
   /* Horários + (raro) intervalo de data cruzando meia-noite ficam inline. */
   .report-detailed__time span {

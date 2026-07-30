@@ -1,0 +1,15 @@
+<%# Recarrega o RELATÓRIO INTEIRO (Fatia 5.3): usado por update/destroy/split/cancelar
+    quando disparados a partir da tabela Detailed. Um único replace cobre métricas,
+    donut, barras e a tabela de uma vez (`reports/_body`, wrapper `#report_body`) —
+    os totais do topo têm que sempre bater com o que a tabela mostra, e um replace
+    parcial (só a linha) não garante isso sozinho. @period/@report já vêm montados
+    (`load_report_body`) no MESMO recorte que o usuário estava vendo. %>
+<%= turbo_stream.replace "report_body" do %>
+  <%= render "reports/body" %>
+<% end %>
+
+<%# Flash (toast): erro de split (corte inválido) usa flash.now — sem isto o alerta
+    nunca aparece porque #flash fica FORA do wrapper `report_body`. %>
+<%= turbo_stream.replace "flash" do %>
+  <div id="flash"><%= render "shared/flash" %></div>
+<% end %>

@@ -1,0 +1,7 @@
+<%# Editar a partir do relatório (Fatia 5.3): troca a <tr> de leitura pela <tr> de
+    edição (mesmo padrão do "Renomear" de Task — GET turbo_stream trocando a linha).
+    @report só serve pro form reemitir o recorte atual nos hidden fields — editar
+    não muda os totais, então não precisa dar replace no `report_body` inteiro. %>
+<%= turbo_stream.replace dom_id(@time_entry, :report) do %>
+  <%= render "reports/detailed_row_form", time_entry: @time_entry, report: @report %>
+<% end %>

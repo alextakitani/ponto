@@ -3,20 +3,31 @@
 # → 404 pra alheio), converte o corte do fuso do user pra UTC e delega a mecânica
 # (transação, cópia fiel, re-snapshot) ao model `TimeEntry#split_at`. Erro de corte
 # inválido (fora do intervalo / entry rodando) vira 422.
+#
+# Dividir a partir do RELATÓRIO (Fatia 5.3): mesmo contrato de contexto do
+# TimeEntriesController — `report_context?`/`load_report_body` (ver comentário lá).
 module TimeEntries
   class SplitsController < ApplicationController
     layout "app"
     include TrackerData
+    include ReportData
 
     before_action :set_time_entry
 
     def create
       @time_entry.split_at(cut_at)
-      load_tracker_day_groups
-      @current_timer = authorized_scope(TimeEntry.all).find_by(ended_at: nil)
 
       respond_to do |format|
-        format.turbo_stream { render "time_entries/splits/create" }
+        format.turbo_stream do
+          if report_context?
+            load_report_body
+            render "time_entries/report_reload"
+          else
+            load_tracker_day_groups
+            @current_timer = authorized_scope(TimeEntry.all).find_by(ended_at: nil)
+            render "time_entries/splits/create"
+          end
+        end
         format.html { redirect_to home_path, notice: t("time_entries.splits.create.created") }
         format.json { head :no_content }
       end
@@ -49,10 +60,16 @@ module TimeEntries
       end
 
       def render_split_error(message)
-        load_tracker_day_groups
-        @current_timer = authorized_scope(TimeEntry.all).find_by(ended_at: nil)
         flash.now[:alert] = message
-        render "time_entries/splits/create", status: :unprocessable_entity
+
+        if report_context?
+          load_report_body
+          render "time_entries/report_reload", status: :unprocessable_entity
+        else
+          load_tracker_day_groups
+          @current_timer = authorized_scope(TimeEntry.all).find_by(ended_at: nil)
+          render "time_entries/splits/create", status: :unprocessable_entity
+        end
       end
   end
 end

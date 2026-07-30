@@ -2,7 +2,8 @@
     do user (decisão do dono 07/07 — como o tracker): o cabeçalho do dia carrega a
     data + totais, então as linhas não repetem a data (só quando cruzam a meia-noite).
     A âncora do clique na barra aponta pro cabeçalho do dia.
-    Assume rows presentes — o empty-state do período vazio vive no index (07/07). %>
+    Assume rows presentes — o empty-state do período vazio vive no index (07/07).
+    9ª coluna (Fatia 5.3): menu ⋮ Editar/Excluir/Dividir, edição inline na tabela. %>
 <table class="data-table report-detailed">
   <thead>
     <tr>
@@ -14,6 +15,7 @@
       <th class="report-detailed__num"><%= t("common.labels.billable") %></th>
       <th class="report-detailed__num"><%= t("common.labels.duration") %></th>
       <th class="report-detailed__num"><%= t("common.labels.amount") %></th>
+      <th class="report-detailed__actions"></th>
     </tr>
   </thead>
   <tbody>
@@ -22,7 +24,7 @@
       <%# Cabeçalho do dia: âncora do clique na barra (id + tabindex pro foco do
           report_day_controller) e alvo do destaque em bloco (data-date). %>
       <tr class="report-detailed__day" id="<%= report_day_anchor_id(date) %>" tabindex="-1" data-date="<%= date.iso8601 %>">
-        <td colspan="8">
+        <td colspan="9">
           <div class="report-detailed__day-bar">
             <span class="report-detailed__day-label"><%= tracker_day_label(date) %></span>
             <span class="tabular-nums">
@@ -35,47 +37,7 @@
         </td>
       </tr>
       <% day_rows.each do |row| %>
-        <tr <%= tag.attributes(data: { entry_id: row.entry.id, date: row.date.iso8601 }) %>>
-          <td>
-            <%# Mesmo padrão do tracker: trunca com ellipsis; title no mouseover,
-                tap/Tab foca e expande (focus-toggle reverte no 2º toque). %>
-            <% if row.description.present? %>
-              <%= tag.span row.description, class: "report-detailed__desc",
-                    title: row.description, tabindex: "0",
-                    data: { controller: "focus-toggle",
-                            action: "pointerdown->focus-toggle#pointerdown click->focus-toggle#click" } %>
-            <% else %>
-              <span class="muted"><%= t("tracker.no_description") %></span>
-            <% end %>
-          </td>
-          <td>
-            <% if row.project %>
-              <span class="project-dot" style="background-color: <%= row.project.color %>" aria-hidden="true"></span>
-              <%= row.project.name %>
-            <% else %>
-              <span class="muted"><%= t("tracker.no_project") %></span>
-            <% end %>
-          </td>
-          <td><%= row.client&.name || content_tag(:span, t("tracker.no_client"), class: "muted") %></td>
-          <td><%= row.task&.name || content_tag(:span, t("common.none"), class: "muted") %></td>
-          <%# Horários; a data só aparece quando o entry cruza a meia-noite (o dia
-              normal já está no cabeçalho do grupo). %>
-          <td class="report-detailed__num report-detailed__time tabular-nums">
-            <span><%= report_entry_times(row) %></span>
-            <% if (date_range = report_entry_date_range(row)) %>
-              <span class="report-detailed__date muted"><%= date_range %></span>
-            <% end %>
-          </td>
-          <td class="report-detailed__num"><%= row.billable? ? t("common.yes") : t("common.no") %></td>
-          <td class="report-detailed__num tabular-nums"><%= report_duration(row.duration_seconds) %></td>
-          <td class="report-detailed__num tabular-nums">
-            <% if row.amount_cents.positive? %>
-              <%= Money.new(row.amount_cents, row.currency).format %>
-            <% else %>
-              <span class="muted"><%= t("common.none") %></span>
-            <% end %>
-          </td>
-        </tr>
+        <%= render "reports/detailed_row", row: row, report: report %>
       <% end %>
     <% end %>
   </tbody>
