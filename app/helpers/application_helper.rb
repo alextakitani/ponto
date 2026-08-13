@@ -31,6 +31,13 @@ module ApplicationHelper
       **options
   end
 
+  # Ordem dos componentes da data no campo de data/hora custom (Fizzy #19): "dmy"
+  # em pt-BR, "mdy" em en. A HORA é 24h em qualquer locale — o campo existe
+  # justamente porque o widget nativo seguia o locale do navegador e mostrava AM/PM.
+  def datetime_field_format
+    t("common.datetime.field_order")
+  end
+
   private
     def icon_inner_markup(name)
       ICON_CACHE[name] ||= read_icon(name)

@@ -261,6 +261,11 @@ pt-BR:
   common:
     none: "—"
     middle_dot: " · "
+    datetime:
+      # Ordem dos componentes no campo de data/hora (Fizzy #19). "dmy" = dia/mês/ano.
+      # A HORA é sempre 24h — é o ponto do campo custom, não depende do locale.
+      field_order: "dmy"
+      placeholder: "dd/mm/aaaa hh:mm:ss"
     coming_soon: "em breve"
     archived: "arquivado"
     archived_feminine: "arquivada"

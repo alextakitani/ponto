@@ -41,6 +41,13 @@ textarea {
   min-height: 6rem;
 }
 
+/* Espelho de texto do campo de data/hora (Fizzy #19): substitui o widget nativo,
+   que seguia o locale do NAVEGADOR e mostrava AM/PM. Herda o estilo de input[text]
+   acima; só ganha numerais tabulares pra data e hora não dançarem ao digitar. */
+.datetime-field__text {
+  font-variant-numeric: tabular-nums;
+}
+
 input::placeholder,
 textarea::placeholder {
   color: var(--color-text-subtle);

@@ -76,9 +76,10 @@
               <% to_form_params(report_context_params(report)).each do |param| %>
                 <%= hidden_field_tag param[:name], param[:value] %>
               <% end %>
-              <label for="report_split_cut_<%= row.entry.id %>" class="muted"><%= t("time_entries.entry.cut_at") %></label>
-              <input type="datetime-local" id="report_split_cut_<%= row.entry.id %>"
-                     name="split[cut]" step="1" value="<%= tracker_split_default(row.entry) %>">
+              <%= render "shared/datetime_field", wrapper_class: "row-menu__split-cut",
+                    label: t("time_entries.entry.cut_at"), label_class: "muted",
+                    id: "report_split_cut_#{row.entry.id}", name: "split[cut]",
+                    value: tracker_split_default(row.entry) %>
               <%= submit_tag t("time_entries.entry.split"), class: "btn btn--sm" %>
             <% end %>
           </details>

@@ -1,0 +1,38 @@
+<%# Campo de data/hora em 24h fixo (Fizzy #19).
+
+    O input nativo continua sendo a fonte da verdade (mantém `name`, valor ISO e os
+    data-attributes de quem depende dele, como o `duration-fields`); o Stimulus o
+    esconde e mostra no lugar um input de texto que exibe/aceita o formato local em
+    24h. Motivo: o widget nativo é renderizado no locale do NAVEGADOR e o Chrome
+    ignora o `lang` da página, então quem tem o browser em inglês via AM/PM mesmo
+    com o app em português.
+
+    Sem JS o texto fica oculto e o input nativo segue visível e funcional
+    (progressive enhancement) — a troca acontece só no connect() do controller.
+
+    Dois modos de uso:
+      - com form builder: form:, field:, label:, value:, data:
+      - avulso (sem builder): name:, id:, value:, label: — usado pelo form de split,
+        que posta um param solto em vez de um atributo do model. %>
+<%
+  local_assigns[:wrapper_class] ||= "form-field"
+  data = (local_assigns[:data] || {}).merge(datetime_field_target: "native")
+  text_id = local_assigns[:id] ? "#{local_assigns[:id]}_text" : nil
+%>
+<div class="<%= local_assigns[:wrapper_class] %>" data-controller="datetime-field"
+     data-datetime-field-format-value="<%= datetime_field_format %>">
+  <% if local_assigns[:form] %>
+    <%= form.label field, label %>
+    <%= form.datetime_local_field field, value: value, step: 1, data: data %>
+  <% else %>
+    <label for="<%= text_id %>" class="<%= local_assigns[:label_class] %>"><%= label %></label>
+    <%= tag.input type: "datetime-local", id: local_assigns[:id], name: local_assigns[:name],
+          step: 1, value: value, data: data %>
+  <% end %>
+
+  <%# Espelho visível. Sem `name` → nunca é enviado ao servidor. %>
+  <%= tag.input type: "text", class: "datetime-field__text", hidden: true,
+        id: text_id, inputmode: "numeric", autocomplete: "off",
+        placeholder: t("common.datetime.placeholder"), aria: { label: label },
+        data: { datetime_field_target: "text" } %>
+</div>

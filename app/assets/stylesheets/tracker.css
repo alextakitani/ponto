@@ -838,6 +838,14 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* O corte virou o partial shared/_datetime_field (Fizzy #19), que traz um wrapper
+   próprio: ele repete o empilhamento label+input pra não quebrar o flex do form. */
+.row-menu__split-cut {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 @media (max-width: 48rem) {
   .manual-entry__grid {
     grid-template-columns: 1fr;

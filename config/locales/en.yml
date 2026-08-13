@@ -262,6 +262,12 @@ en:
   common:
     none: "—"
     middle_dot: " · "
+    datetime:
+      # Component order in the date/time field (Fizzy #19). "mdy" = month/day/year.
+      # The TIME is always 24h — that's the point of the custom field; it does not
+      # follow the browser locale.
+      field_order: "mdy"
+      placeholder: "mm/dd/yyyy hh:mm:ss"
     coming_soon: "coming soon"
     archived: "archived"
     archived_feminine: "archived"
