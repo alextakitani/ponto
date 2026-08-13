@@ -152,8 +152,12 @@
             </div>
           </div>
           <h3 class="lp-proof__title">
-            <%# Extensão publicada (open source, repo da Rafa): link direto pro repo. %>
+            <%# Extensão publicada na Chrome Web Store: a loja é a ação primária
+                (instalar), o repo fica como badge secundário de código aberto. %>
             <%= t("landing.proofs.extension.title") %>
+            <%= link_to t("landing.proofs.extension.badge_store"),
+                  "https://chromewebstore.google.com/detail/ponto/oclplafhjjalblmjmgflmambapckfekg",
+                  class: "lp-badge lp-badge--live", target: "_blank", rel: "noopener" %>
             <%= link_to t("landing.proofs.extension.badge_available"), "https://github.com/Rafatakitani/ponto-extension",
                   class: "lp-badge lp-badge--live", target: "_blank", rel: "noopener" %>
           </h3>

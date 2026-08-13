@@ -30,8 +30,9 @@ pt-BR:
         text_html: "Horas por dia, distribuição por projeto e agrupamentos em dois níveis — do resumo ao detalhe. Exporte em <strong>.xlsx ou CSV</strong> e anexe direto à fatura."
       extension:
         title: "Extensão de Chrome"
+        badge_store: "Chrome Web Store"
         badge_available: "código aberto"
-        text: "Inicie e pare o timer direto do popup, sem trocar de aba. É a mesma API do app — o servidor continua sendo a fonte da verdade. Código aberto: carregue sem compactação a partir do repositório e conecte com um token."
+        text: "Inicie e pare o timer direto do popup, sem trocar de aba. É a mesma API do app — o servidor continua sendo a fonte da verdade. Instale pela Chrome Web Store e conecte com um token."
       cli:
         title: "CLI"
         badge_available: "código aberto"
