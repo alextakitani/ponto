@@ -1,0 +1,10 @@
+<%# Badge de pedidos pendentes no item "Contas" do menu de admin.
+    Wrapper com id ESTÁVEL: aprovar/reprovar troca este nó via Turbo Stream, e o
+    alvo precisa existir mesmo quando o contador zera (senão o último approve não
+    tem onde mirar e o badge fica fantasma). Por isso o <span> interno é que é
+    condicional, não o wrapper. %>
+<span id="pending-access-requests-badge">
+  <% if pending_access_requests_count > 0 %>
+    <span class="shell-nav__badge" aria-label="<%= t("admin.nav.pending_count", count: pending_access_requests_count) %>"><%= pending_access_requests_count %></span>
+  <% end %>
+</span>

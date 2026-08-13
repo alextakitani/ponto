@@ -47,4 +47,32 @@ class AdminAccessRequestsTest < ActionDispatch::IntegrationTest
     perform_enqueued_jobs { post admin_access_request_approval_path(request) }
     assert_redirected_to admin_root_path
   end
+
+  # Regressão: aprovar/reprovar removia a linha da fila mas deixava o badge do menu
+  # com o número velho até um full page load (Fizzy #21).
+  test "aprovar atualiza o badge de pendências no menu" do
+    request = AccessRequest.create!(email: "pede@example.com")
+    AccessRequest.create!(email: "outro@example.com")
+
+    perform_enqueued_jobs { post admin_access_request_approval_path(request), as: :turbo_stream }
+
+    assert_match %r{action="replace"[^>]*target="pending-access-requests-badge"}, response.body
+    # Sobrou 1 pendente: o badge continua, agora com o número novo.
+    assert_select "turbo-stream[target=pending-access-requests-badge] template" do
+      assert_select "span.shell-nav__badge", text: "1"
+    end
+  end
+
+  test "reprovar o último pendente esvazia o badge em vez de deixar o número velho" do
+    request = AccessRequest.create!(email: "nao@example.com")
+
+    perform_enqueued_jobs { post admin_access_request_rejection_path(request), as: :turbo_stream }
+
+    # Fila zerada: o wrapper volta SEM o span (e precisa continuar existindo, senão
+    # o próximo stream não teria alvo).
+    assert_select "turbo-stream[target=pending-access-requests-badge] template" do
+      assert_select "span#pending-access-requests-badge", count: 1
+      assert_select "span.shell-nav__badge", count: 0
+    end
+  end
 end

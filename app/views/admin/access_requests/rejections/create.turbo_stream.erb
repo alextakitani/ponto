@@ -1,5 +1,9 @@
-<%# Recusado: a linha some da fila inline; o flash aparece no banner global. %>
+<%# Recusado: a linha some da fila inline; o flash aparece no banner global e o
+    badge de pendências no menu acompanha (a fila encolheu). %>
 <%= turbo_stream.remove @access_request %>
 <%= turbo_stream.update "flash" do %>
   <%= render "shared/flash" %>
+<% end %>
+<%= turbo_stream.replace "pending-access-requests-badge" do %>
+  <%= render "shared/pending_access_requests_badge" %>
 <% end %>
