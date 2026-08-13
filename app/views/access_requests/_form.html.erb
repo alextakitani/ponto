@@ -26,5 +26,22 @@
     <%= f.text_area :note, rows: 3 %>
   </div>
 
+  <%# Captcha (card #18): só aparece quando o operador configurou o Turnstile —
+      self-hosted sem conta na Cloudflare segue com o form limpo. O script é
+      carregado uma vez no <head> da landing. O widget injeta sozinho o campo
+      cf-turnstile-response DENTRO deste form (é o que o controller verifica);
+      como o form aparece 2x na landing, cada instância tem seu próprio widget. %>
+  <% if Turnstile.configured? %>
+    <%# flexible: o widget acompanha a largura do container em vez de ser uma ilha
+        de 300px ao lado dos campos. theme dark: a landing é escura fixa (o toggle
+        de tema é do app logado, o visitante anônimo não tem) — com "auto" quem
+        estivesse com o sistema no claro veria uma caixa branca no meio do escuro. %>
+    <div class="cf-turnstile access-request-form__captcha"
+        data-sitekey="<%= Turnstile.site_key %>"
+        data-action="<%= Turnstile::ACCESS_REQUEST_ACTION %>"
+        data-size="flexible"
+        data-theme="dark"></div>
+  <% end %>
+
   <%= f.submit t("access_requests.form.submit") %>
 <% end %>

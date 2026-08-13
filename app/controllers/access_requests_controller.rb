@@ -8,7 +8,12 @@ class AccessRequestsController < ApplicationController
   rate_limit to: 5, within: 1.minute, only: :create, with: :rate_limit_exceeded
 
   def create
-    AccessRequest.record(**access_request_params)
+    # Captcha (card #18): inerte quando o operador não configurou o Turnstile.
+    # Bot reprovado NÃO grava o pedido, mas recebe a MESMA resposta genérica de
+    # sempre — não entregamos ao atacante o sinal de que o captcha o pegou.
+    if Turnstile.verify(params[:"cf-turnstile-response"], remote_ip: request.remote_ip)
+      AccessRequest.record(**access_request_params)
+    end
 
     respond_to do |format|
       # Troca o próprio form pela mensagem de sucesso, sem recarregar a página.

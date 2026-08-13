@@ -1,6 +1,16 @@
 <% content_for :title, t("landing.meta.title") %>
 <% content_for :description, t("landing.meta.description") %>
 
+<%# Captcha do "pedir acesso" (card #18): o script da Cloudflare varre a página e
+    monta os widgets .cf-turnstile sozinho — nada de <script> inline (regra do
+    projeto). Só carrega quando o operador configurou as chaves. %>
+<% if Turnstile.configured? %>
+  <% content_for :head do %>
+    <%= javascript_include_tag "https://challenges.cloudflare.com/turnstile/v0/api.js",
+          async: true, defer: true %>
+  <% end %>
+<% end %>
+
 <div class="lp">
   <%# ── Cabeçalho: marca + acessos secundários (GitHub, entrar) + idioma ── %>
   <header class="lp-head">

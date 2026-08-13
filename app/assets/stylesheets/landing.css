@@ -205,6 +205,16 @@
   flex-direction: column;
 }
 
+/* Captcha (card #18): o iframe da Cloudflare é intocável por dentro (cross-origin),
+   mas o wrapper é nosso — data-size="flexible" faz o widget acompanhar a largura
+   do form em vez de virar uma ilha de 300px. O min-width do próprio widget é
+   300px, então em telas estreitas seguramos o overflow. O espaçamento vem do
+   gap do .landing__form, sem margem extra. */
+.access-request-form__captcha {
+  max-width: 100%;
+  overflow: hidden;
+}
+
 .lp-notice {
   padding: var(--space-3) var(--space-4);
   color: var(--color-text);
