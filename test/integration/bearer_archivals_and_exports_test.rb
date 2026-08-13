@@ -45,9 +45,13 @@ class BearerArchivalsAndExportsTest < ActionDispatch::IntegrationTest
   end
 
   test "GET /reports/export.csv com Bearer read devolve o arquivo" do
+    # Ancorada no mês corrente: o export sem período usa o preset "month" (Q53),
+    # então data fixa apodrece na virada do mês.
+    started_at = Time.current.beginning_of_month + 9.days + 12.hours
+
     @user.time_entries.create!(
-      started_at: Time.zone.parse("2026-07-10 12:00"),
-      ended_at: Time.zone.parse("2026-07-10 13:00"),
+      started_at: started_at,
+      ended_at: started_at + 1.hour,
       description: "Trabalho"
     )
 
@@ -59,9 +63,11 @@ class BearerArchivalsAndExportsTest < ActionDispatch::IntegrationTest
   end
 
   test "GET /reports/export.xlsx com Bearer read devolve o arquivo" do
+    started_at = Time.current.beginning_of_month + 9.days + 12.hours
+
     @user.time_entries.create!(
-      started_at: Time.zone.parse("2026-07-10 12:00"),
-      ended_at: Time.zone.parse("2026-07-10 13:00")
+      started_at: started_at,
+      ended_at: started_at + 1.hour
     )
 
     get export_reports_path(format: :xlsx), headers: bearer(@read)
