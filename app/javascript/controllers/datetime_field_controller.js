@@ -40,10 +40,13 @@ export default class extends Controller {
     // Dígitos já digitados no segmento atual, pra saber quando ele "enche" e o foco
     // pula sozinho. Zera a cada troca de segmento.
     this.typed = 0
+    // Instante do último pointerdown no campo. Ver `pointerDown`/`focusFromPointer`.
+    this.pointedAt = null
 
     this.onNativeInput = this.syncFromNative.bind(this)
     this.onTextBlur = this.reformatText.bind(this)
     this.onKeyDown = this.keyDown.bind(this)
+    this.onPointerDown = this.pointerDown.bind(this)
     this.onPointerUp = this.pointerUp.bind(this)
     this.onFocus = this.focused.bind(this)
     this.onPaste = this.pasted.bind(this)
@@ -55,6 +58,7 @@ export default class extends Controller {
     this.nativeTarget.addEventListener("change", this.onNativeInput)
     this.textTarget.addEventListener("blur", this.onTextBlur)
     this.textTarget.addEventListener("keydown", this.onKeyDown)
+    this.textTarget.addEventListener("pointerdown", this.onPointerDown)
     this.textTarget.addEventListener("pointerup", this.onPointerUp)
     this.textTarget.addEventListener("focus", this.onFocus)
     this.textTarget.addEventListener("paste", this.onPaste)
@@ -76,6 +80,7 @@ export default class extends Controller {
     this.nativeTarget.removeEventListener("change", this.onNativeInput)
     this.textTarget.removeEventListener("blur", this.onTextBlur)
     this.textTarget.removeEventListener("keydown", this.onKeyDown)
+    this.textTarget.removeEventListener("pointerdown", this.onPointerDown)
     this.textTarget.removeEventListener("pointerup", this.onPointerUp)
     this.textTarget.removeEventListener("focus", this.onFocus)
     this.textTarget.removeEventListener("paste", this.onPaste)
@@ -133,22 +138,49 @@ export default class extends Controller {
 
   // ── Eventos ─────────────────────────────────────────────────────────────────────
 
+  // Num clique com o campo ainda sem foco a ordem é pointerdown → focus → pointerup,
+  // e o `focus` não sabe ONDE o usuário clicou. Guardamos o instante do pointerdown
+  // pro `focused()` reconhecer que o foco veio de um ponteiro e sair do caminho: quem
+  // decide o segmento nesse caso é o `pointerup`. Um timestamp em vez de um booleano
+  // porque o booleano dependia de qual rAF rodava primeiro e ficava preso em `true`
+  // quando o campo já estava focado (o `focus` nem dispara), travando o próximo clique.
+  pointerDown() {
+    this.pointedAt = performance.now()
+  }
+
   // Clique/toque: deixa o browser posicionar o cursor e, no frame seguinte, expande a
   // seleção pro segmento inteiro. Um arraste que selecionou vários caracteres é
   // respeitado (o usuário quis selecionar à mão).
   pointerUp() {
-    if (this.textTarget.selectionStart !== this.textTarget.selectionEnd) return
-    requestAnimationFrame(() => this.selectSegment(this.currentSegment))
+    const dragged = this.textTarget.selectionStart !== this.textTarget.selectionEnd
+    if (dragged) return
+
+    this.afterEvent(() => this.selectSegment(this.currentSegment))
   }
 
-  // Tab/foco programático cai no primeiro segmento. O `pointerup` corrige depois
-  // quando o foco veio de um clique.
+  // Tab/foco programático cai no primeiro segmento — mas só quando o foco NÃO veio de
+  // um clique, senão sobrescreveríamos o segmento que o usuário escolheu.
   focused() {
-    requestAnimationFrame(() => {
+    this.afterEvent(() => {
+      if (this.focusFromPointer) return
       if (document.activeElement !== this.textTarget) return
       if (this.textTarget.selectionStart !== this.textTarget.selectionEnd) return
       this.selectSegment(this.segmentRanges[0])
     })
+  }
+
+  // O browser só reposiciona o cursor DEPOIS dos nossos handlers, então a seleção do
+  // segmento tem que esperar o evento terminar. Usamos `setTimeout` em vez de
+  // `requestAnimationFrame`: o rAF não roda enquanto a aba está em segundo plano, e aí
+  // o clique não selecionava nada — o campo ficava com o cursor solto no meio do grupo.
+  afterEvent(callback) {
+    setTimeout(callback, 0)
+  }
+
+  // O pointerdown que originou este foco acabou de acontecer? A janela é curta porque
+  // só cobre o intervalo pointerdown → focus → rAF do mesmo clique.
+  get focusFromPointer() {
+    return this.pointedAt !== null && performance.now() - this.pointedAt < 700
   }
 
   // O campo é estruturado: em vez de deixar o input editar o texto livremente (o que

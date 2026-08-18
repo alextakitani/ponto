@@ -499,7 +499,9 @@
 .tracker-day__header::after {
   content: "";
   grid-area: menu;
-  width: 2.75rem;
+  /* 2.75rem (trilha do ⋮) + a folga óptica que a entry adiciona à esquerda do ícone
+     — sem somar, o total do dia sairia da coluna das durações. */
+  width: calc(2.75rem + var(--space-2));
 }
 
 /* Os spans do partial entram direto no grid do header; o wrapper continua como
@@ -704,6 +706,11 @@
 .tracker-entry__actions .row-menu {
   grid-area: menu;
   justify-self: end;
+  /* Folga ÓPTICA antes do ⋮ (revisado 18/08): o column-gap (space-3) é medido até a
+     CAIXA de 2.75rem, mas o ícone fica centrado nela, então os pontinhos chegavam
+     colados no decorrido. O padding empurra o ícone sem mexer no alvo de toque; o
+     ::after do header soma o mesmo valor pra não desalinhar o total do dia. */
+  padding-left: var(--space-2);
 }
 
 /* Largura FIXA (2.75rem = alvo de toque) casada com o ::after do header — é o que
