@@ -11,6 +11,8 @@ export default class extends Controller {
   static targets = ["start", "end", "duration"]
 
   connect() {
+    this.recalculating = false
+
     this.onStartOrEnd = this.startOrEndChanged.bind(this)
     this.onDuration = this.durationChanged.bind(this)
 
@@ -27,6 +29,8 @@ export default class extends Controller {
 
   // Mexeu em início OU fim: se ambos estão preenchidos, recalcula a duração exibida.
   startOrEndChanged() {
+    if (this.recalculating) return
+
     const start = this.parseDateTime(this.startTarget.value)
     const end = this.parseDateTime(this.endTarget.value)
     if (!start || !end || end <= start) return
@@ -43,6 +47,18 @@ export default class extends Controller {
 
     const end = new Date(start.getTime() + seconds * 1000)
     this.endTarget.value = this.formatDateTimeLocal(end)
+
+    // O `datetime-field` esconde este input e mostra um espelho de texto; sem o evento
+    // o espelho continuaria exibindo o fim antigo. Escrever `.value` por script não
+    // dispara "input" sozinho, então avisamos na mão. A flag evita o retorno: o
+    // evento reentra em `startOrEndChanged`, que reescreveria a duração sob o cursor
+    // de quem está justamente digitando nela.
+    this.recalculating = true
+    try {
+      this.endTarget.dispatchEvent(new Event("input", { bubbles: true }))
+    } finally {
+      this.recalculating = false
+    }
   }
 
   // "0:00:22" (h:mm:ss) · "2:30" (h:mm, segundos=0) · "2h30" · "2h30m" · "2h" · "90m" ·

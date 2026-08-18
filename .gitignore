@@ -48,6 +48,7 @@ skills-lock.json
 # Docs internos (processo/design/decisões do dono) — ficam no disco pra
 # referência, mas FORA do repo público. Ver decisão de 10/07.
 /CLAUDE.md
+/CLAUDE.local.md
 /PRODUCT.md
 /DESIGN.md
 /STYLE.md
@@ -66,3 +67,6 @@ skills-lock.json
 
 # Config do kamal-backup — tem host/usuário da Storage Box (infra privada).
 /config/kamal-backup.yml
+
+# Config local do Fizzy (contém token) — board deste repo.
+/.fizzy.yaml
