@@ -8,7 +8,8 @@
     <p class="muted"><%= t("sessions.code_form.dev_code_html", code: flash[:sign_in_code]) %></p>
   <% end %>
 
-  <%= form_with url: sign_in_session_path, method: :post, data: { controller: "code-input" } do |f| %>
+  <%= form_with url: sign_in_session_path, method: :post,
+        data: { controller: "code-input", action: "submit->code-input#lock" } do |f| %>
     <%# O valor real vai neste campo escondido; as 6 caixas só alimentam ele. %>
     <%= f.hidden_field :code, data: { code_input_target: "hidden" } %>
 
@@ -27,7 +28,7 @@
       <% end %>
     </div>
 
-    <%= f.submit t("sessions.code_form.submit") %>
+    <%= f.submit t("sessions.code_form.submit"), data: { code_input_target: "submit" } %>
   <% end %>
 
   <p class="muted">

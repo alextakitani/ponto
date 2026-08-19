@@ -9,6 +9,14 @@ class SessionsController < ApplicationController
   # Um user suspenso ainda precisa conseguir SAIR (o gate barraria o logout,
   # travando o botão "Sair" da própria página de conta suspensa — Q34).
   allow_suspended_access only: :destroy
+  # Quem JÁ está logado não tem o que fazer no fluxo de login. Isso fecha o bug
+  # do submit duplicado (19/08/2026): no celular o auto-submit das 6 caixas logava
+  # e o toque no botão mandava um segundo POST com o mesmo código — o consume
+  # falhava, o `ensure_email_pending` redirecionava pra /sign_in e a tela de
+  # e-mail aparecia POR CIMA de uma sessão perfeitamente válida. A trava no
+  # cliente (code_input#lock) evita o segundo POST; esta guarda garante que,
+  # se ele acontecer mesmo assim, o usuário siga pra home em vez do login.
+  before_action :redirect_if_authenticated, only: %i[new create verify create_session]
   before_action :ensure_email_pending, only: %i[verify create_session]
 
   # Rate limit no envio é a defesa principal do esquema (decisões §3).
@@ -64,6 +72,10 @@ class SessionsController < ApplicationController
   end
 
   private
+
+  def redirect_if_authenticated
+    redirect_to after_authentication_url if authenticated?
+  end
 
   def ensure_email_pending
     return if email_pending_authentication.present?
