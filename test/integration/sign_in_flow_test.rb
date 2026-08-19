@@ -41,6 +41,34 @@ class SignInFlowTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  # Regressão (19/08/2026): no celular o auto-submit das 6 caixas logava e o
+  # toque no botão "Entrar", ainda alcançável durante o redirect, mandava um
+  # SEGUNDO POST com o mesmo código — que falhava o consume e devolvia o usuário
+  # pra tela de e-mail. A trava é no cliente (code_input#lock), mas o servidor
+  # não pode DERRUBAR quem já entrou: a sessão válida sobrevive ao POST repetido.
+  test "reenviar o mesmo código não derruba a sessão já aberta" do
+    code = request_code_for("alex@example.com")
+    post sign_in_session_path, params: { code: code }
+    assert_redirected_to root_path
+
+    # O submit duplicado: mesmo código, sessão já válida. Não pode cair na tela
+    # de e-mail — quem já entrou segue pra home.
+    post sign_in_session_path, params: { code: code, commit: "Entrar" }
+    assert_redirected_to root_path
+
+    # Continua logado — a página protegida abre sem passar pelo login.
+    get home_path
+    assert_response :success
+  end
+
+  test "quem já está logado não volta para a tela de login" do
+    code = request_code_for("alex@example.com")
+    post sign_in_session_path, params: { code: code }
+
+    get sign_in_path
+    assert_redirected_to root_path
+  end
+
   test "código errado não autentica" do
     request_code_for("alex@example.com")
 

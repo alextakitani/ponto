@@ -38,6 +38,10 @@ module ActionDispatch
       end
       ensure_active_admin if keep_active_admin
 
+      # O fluxo de login redireciona quem já tem sessão (guarda contra o submit
+      # duplicado, 19/08/2026), então trocar de usuário exige sair antes.
+      delete sign_out_path
+
       perform_enqueued_jobs { post sign_in_path, params: { email: email } }
       code = ActionMailer::Base.deliveries.last.subject[/\d{6}/]
       post sign_in_session_path, params: { code: code }
