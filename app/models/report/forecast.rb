@@ -74,8 +74,7 @@ class Report
         worked_seconds = currency_rows.sum(&:duration_seconds)
         return 0 unless worked_seconds.positive?
 
-        rate_per_second = BigDecimal(earned_cents.to_s) / worked_seconds
-        (rate_per_second * projected_seconds).round(0, BigDecimal::ROUND_HALF_UP).to_i
+        Cents.div_half_up(earned_cents * projected_seconds, worked_seconds)
       end
   end
 end

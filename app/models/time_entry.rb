@@ -36,12 +36,6 @@ class TimeEntry < ApplicationRecord
 
   before_validation :clear_task_when_project_changes
   before_validation :snapshot_project_rate
-  before_validation :default_billable_from_rate, on: :create
-
-  def billable=(value)
-    @billable_explicitly_assigned = true
-    super
-  end
 
   def duration_seconds
     if ended_at?
@@ -197,18 +191,8 @@ class TimeEntry < ApplicationRecord
       end
     end
 
-    def default_billable_from_rate
-      return if @billable_explicitly_assigned
-
-      self.billable = !rate_cents.nil?
-    end
-
-    def duration_in_hours
-      BigDecimal(duration_seconds.to_s) / 3600
-    end
-
     def billable_amount_cents
-      (BigDecimal(rate_cents.to_s) * duration_in_hours).round(0, BigDecimal::ROUND_HALF_UP)
+      Cents.div_half_up(rate_cents * duration_seconds, 3600)
     end
 
     def task_project_id

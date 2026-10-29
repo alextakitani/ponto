@@ -269,7 +269,7 @@ class ReportTest < ActiveSupport::TestCase
     b = @user.projects.create!(name: "B")
     hit = entry(started: Time.utc(2026, 7, 10, 12, 0), ended: Time.utc(2026, 7, 10, 13, 0), project: a, billable: true)
     entry(started: Time.utc(2026, 7, 11, 12, 0), ended: Time.utc(2026, 7, 11, 13, 0), project: a, billable: false) # projeto ok, billable não
-    entry(started: Time.utc(2026, 7, 12, 12, 0), ended: Time.utc(2026, 7, 12, 13, 0), project: b) # billable? sem rate → false
+    entry(started: Time.utc(2026, 7, 12, 12, 0), ended: Time.utc(2026, 7, 12, 13, 0), project: b) # projeto fora do filtro
 
     report = Report.new(user: @user, period: month_period,
       filters: Report::Filters.new(project_ids: [ a.id ], billable: true))

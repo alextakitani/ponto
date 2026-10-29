@@ -42,8 +42,7 @@ class Report
     def amount_cents
       return 0 unless billable_amount?
 
-      hours = BigDecimal(duration_seconds.to_s) / 3600
-      (BigDecimal(rate_cents.to_s) * hours).round(0, BigDecimal::ROUND_HALF_UP).to_i
+      Cents.div_half_up(rate_cents * duration_seconds, 3600)
     end
 
     private

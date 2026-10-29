@@ -110,7 +110,7 @@ Body (tudo opcional): `{"timer": {"project_id": 7, "task_id": 3, "description": 
   projeto. O CLI usa isso: sem `--project`, omitir a chave.
 - `task_id` deve pertencer ao projeto.
 - Snapshot: servidor congela `rate_cents`/`currency` da `effective_rate` do
-  projeto; `billable` derivado (`rate_cents != null`). `timer_params` só
+  projeto; `billable` default `true` (sempre, com ou sem rate). `timer_params` só
   aceita `project_id`, `task_id`, `description`.
 
 | Situação | HTTP | Body |

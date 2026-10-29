@@ -161,7 +161,7 @@ class TimeEntryTest < ActiveSupport::TestCase
     assert_nil entry.reload.task_id
   end
 
-  test "default de billable segue a presença de rate no create e pode ser sobrescrito" do
+  test "billable nasce true mesmo sem rate e pode ser sobrescrito" do
     billed_project = @user.projects.create!(name: "Pago", rate_cents: 20000)
     free_project = @user.projects.create!(name: "Interno")
 
@@ -177,14 +177,14 @@ class TimeEntryTest < ActiveSupport::TestCase
     )
     forced = @user.time_entries.create!(
       project: free_project,
-      billable: true,
+      billable: false,
       started_at: Time.utc(2026, 7, 2, 11, 0, 0),
       ended_at: Time.utc(2026, 7, 2, 12, 0, 0)
     )
 
     assert billed.billable?
-    assert_not free.billable?
-    assert forced.billable?
+    assert free.billable?
+    assert_not forced.billable?
   end
 
   test "billable_amount usa horas x rate com HALF_UP e só para entry finalizada billable" do
