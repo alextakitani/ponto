@@ -78,12 +78,17 @@ module TrackerData
       tracker_day_amounts(tracker_entries_on(date, now:))
     end
 
+    # Entries do dia INTEIRO (não só a página), pelo corte Q6: started_at dentro do
+    # dia no fuso do user. O recorte é feito no SQL (range sobre started_at) — antes
+    # carregava o histórico inteiro e filtrava em Ruby, duas vezes por "Carregar
+    # mais" (horas + valor). Memoizado por data: os dois totais leem a mesma carga.
     def tracker_entries_on(date, now: Time.current)
       time_zone = ActiveSupport::TimeZone[Current.user.time_zone] || Time.zone
 
-      authorized_scope(TimeEntry.all).where(user: Current.user).select do |entry|
-        tracker_group_date(entry, time_zone, now:) == date
-      end
+      @tracker_entries_on ||= {}
+      @tracker_entries_on[date] ||= authorized_scope(TimeEntry.all)
+        .where(started_at: date.in_time_zone(time_zone).all_day)
+        .to_a
     end
 
     def tracker_page_param
