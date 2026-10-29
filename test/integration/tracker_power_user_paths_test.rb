@@ -89,6 +89,33 @@ class TrackerPowerUserPathsTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "277:46:39"
   end
 
+  test "load more computes the continued day total from a bounded query, cut in the user's time zone" do
+    49.times do |index|
+      create_entry_at("Dia novo #{index}", Time.utc(2026, 7, 3, 12, index, 0))
+    end
+    # 03/07 02:30 UTC = 02/07 23:30 em São Paulo → pertence ao dia 02/07 (Q6).
+    create_entry_at("Dia cruzado à noite", Time.utc(2026, 7, 3, 2, 30, 0))
+    create_entry_at("Dia cruzado 1", Time.utc(2026, 7, 2, 12, 0, 0))
+    create_entry_at("Dia anterior", Time.utc(2026, 7, 1, 12, 0, 0))
+
+    entry_selects = []
+    collect = ->(_name, _start, _finish, _id, payload) do
+      entry_selects << payload[:sql] if payload[:sql].start_with?(%(SELECT "time_entries".*))
+    end
+    ActiveSupport::Notifications.subscribed(collect, "sql.active_record") do
+      get tracker_entries_path(page: 2, last_date: "2026-07-02"), headers: turbo_stream_headers
+    end
+
+    assert_response :success
+    assert_includes response.body, %(action="replace" target="day-2026-07-02-totals")
+    assert_includes response.body, "01:00:00"
+    # Regressão de performance: o total do dia contínuo vinha do histórico INTEIRO
+    # carregado em Ruby (duas vezes). Toda leitura de time_entries aqui tem que ser
+    # paginada (LIMIT) ou recortada por started_at.
+    unbounded = entry_selects.reject { |sql| sql.include?("LIMIT") || sql.include?("started_at") }
+    assert_empty unbounded, "query sem recorte em time_entries: #{unbounded.inspect}"
+  end
+
   test "running timer is included on the first tracker page" do
     60.times do |index|
       create_entry_at("Finalizada #{index}", Time.utc(2026, 7, 1, 8, index % 60, 0))
