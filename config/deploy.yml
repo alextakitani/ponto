@@ -3,6 +3,7 @@ service: ponto
 
 # Name of the container image (use your-user/app-name on external registries).
 image: ponto
+retain_containers: 1
 
 # Deploy to these servers.
 servers:
@@ -27,14 +28,11 @@ proxy:
   host: pontotracker.com
 
 # Where you keep your container images.
+# Kamal local-registry mode: the registry lives on the deploying desktop and the
+# server pulls through an SSH tunnel. Nothing image-related accumulates on the
+# LXC (tiny disk); retain_containers: 1 keeps only the running version there.
 registry:
-  # Registry permanente NO PRÓPRIO LXC (container ponto-registry, volume
-  # registry_data). Fixo — e não localhost:5555 — porque deployamos de DUAS
-  # origens (desktop e o próprio servidor): o modo local-registry do Kamal
-  # abre um túnel SSH que dá bind-conflict quando o builder É o alvo.
-  # Requer "insecure-registries": ["10.0.0.10:5555"] no daemon.json de
-  # QUEM builda (HTTP puro, ok na LAN do homelab).
-  server: <%= ENV.fetch("PONTO_DEPLOY_HOST", "10.0.0.10") %>:5555
+  server: localhost:5555
 
   # O registry do homelab NÃO tem auth (LAN); o Kamal exige as chaves mesmo
   # assim — credencial dummy (o docker login passa trivialmente sem auth).
