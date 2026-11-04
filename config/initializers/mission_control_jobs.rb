@@ -1,5 +1,5 @@
 # Dashboard web dos jobs (Solid Queue) via Mission Control — montado em
-# /admin/jobs (rotas). Mesma postura do AhoyCaptain: engine de terceiro, com
+# /admin/jobs (rotas). Engine de terceiro, com
 # controller próprio, protegida por um gate "só admin".
 
 # Desligamos o HTTP Basic embutido: a autenticação é a MESMA sessão assinada do

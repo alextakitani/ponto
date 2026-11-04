@@ -3,7 +3,7 @@ require "test_helper"
 # Auth do dashboard de jobs (Mission Control montado em /admin/jobs). Engine de
 # terceiro com controller próprio: o HTTP Basic embutido fica DESLIGADO e o gate
 # "só admin" é injetado no MissionControl::Jobs::ApplicationController
-# (config/initializers/mission_control_jobs.rb), mesmo padrão do AhoyCaptain.
+# (config/initializers/mission_control_jobs.rb).
 #
 # Jobs é dado OPERACIONAL do admin — ninguém além do admin toca o dashboard.
 class AdminJobsAccessTest < ActionDispatch::IntegrationTest

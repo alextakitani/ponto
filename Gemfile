@@ -18,20 +18,6 @@ gem "stimulus-rails"
 # Paginação Ruby puro para lists server-rendered (sem JS/build).
 gem "pagy"
 
-# Analytics interno (só admin): tracking de visitas/eventos via Ahoy + dashboard
-# AhoyCaptain. Fork alextakitani/ahoy_captain portado pra SQLite (upstream é
-# Postgres-only) — ver SQLITE_PORT.md no fork. Cobre landing pública + uso do app.
-# github: (não path:) pra o build remoto do Kamal enxergar o fork no deploy.
-gem "ahoy_matey"
-gem "ahoy_captain", github: "alextakitani/ahoy_captain", branch: "main"
-
-# Geocode das visitas (cidade/país no dashboard) via MaxMind GeoLite2 LOCAL —
-# banco .mmdb offline, sem request externo nem custo (ideal pro homelab). O Ahoy
-# geocoda via a gem geocoder; o lookup :geoip2 lê o .mmdb com a gem maxminddb.
-# O arquivo mora em db/geoip/GeoLite2-City.mmdb (baixado à parte; ver docs/deploy.md).
-gem "geocoder"
-gem "maxminddb"
-
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
 
@@ -44,7 +30,7 @@ gem "solid_queue"
 gem "solid_cable"
 
 # Dashboard web dos jobs (Solid Queue) — montado em /admin/jobs, só admin.
-# Sem HTTP Basic (desligado); protegido pelo MESMO gate do AhoyCaptain.
+# Sem HTTP Basic (desligado); protegido por um gate "só admin" próprio.
 gem "mission_control-jobs"
 
 # Reduces boot times through caching; required in config/boot.rb

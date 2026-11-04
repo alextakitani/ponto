@@ -9,8 +9,7 @@ module Admin
   class BaseController < ApplicationController
     # Todo o painel de admin vive dentro do shell do app (sidebar/nav), como as
     # demais áreas do logado. Sem isto o Rails cai no layout cru "application"
-    # (sem sidebar) e o menu lateral some ao navegar pra /admin. O AhoyCaptain
-    # não passa por aqui (é engine montada, com layout próprio).
+    # (sem sidebar) e o menu lateral some ao navegar pra /admin.
     layout "app"
 
     before_action :authorize_admin_panel

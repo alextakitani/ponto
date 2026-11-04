@@ -112,24 +112,10 @@ Rails.application.routes.draw do
   namespace :admin do
     root "dashboard#show"
 
-    # Analytics via AhoyCaptain. A autorização (só admin) é injetada no
-    # ApplicationController da engine em config/initializers/ahoy_captain.rb —
-    # NÃO num constraint de rota (req.cookie_jar não tem key generator ali:
-    # "undefined method 'generate_key' for nil"). O gate real reusa a
-    # Authentication do app.
-    mount AhoyCaptain::Engine => "/analytics", as: :analytics
-
-    # Uso da API (CLI/extensão via Bearer). O AhoyCaptain só mostra visitas de
-    # browser ($view) e ancora TODAS as telas num JOIN com ahoy_visits; os
-    # acessos de máquina são gravados como eventos `api_request` SEM visita (ver
-    # ApplicationController#track_api_request), então o join os elimina e eles
-    # nunca aparecem no dashboard da engine. Esta página os lê direto.
-    resource :api_usage, only: :show, controller: :api_usage
-
     # Dashboard web dos jobs (Solid Queue) via Mission Control — montado em
     # /admin/jobs. HTTP Basic da engine fica DESLIGADO (production.rb); a
     # autorização (só admin) é injetada no controller base da engine no
-    # config/initializers/mission_control_jobs.rb, mesmo padrão do AhoyCaptain.
+    # config/initializers/mission_control_jobs.rb.
     mount MissionControl::Jobs::Engine => "/jobs", as: :jobs
 
     resources :users, only: %i[create destroy] do
