@@ -3,8 +3,8 @@
     campo começa em "não alterar" (valor vazio) — o TimeEntry::Batch só mexe no que
     veio preenchido. O recorte atual viaja em hidden pro relatório recarregar igual. %>
 <%= form_with url: time_entry_batch_path, method: :patch, id: "report-bulk-form",
-      class: "report-bulk", hidden: true,
-      aria: { label: t("reports.bulk.title") },
+      class: "report-bulk",
+      html: { hidden: true, aria: { label: t("reports.bulk.title") } },
       data: { bulk_select_target: "bar" } do %>
   <% to_form_params(report_context_params(report)).each do |param| %>
     <%= hidden_field_tag param[:name], param[:value], id: nil %>
