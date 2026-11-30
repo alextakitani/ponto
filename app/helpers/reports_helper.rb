@@ -247,4 +247,12 @@ module ReportsHelper
       slice
     end
   end
+
+  # Tasks ativas do user agrupadas por projeto, pro select da edição em massa.
+  def report_bulk_task_options
+    Current.user.tasks.active.includes(:project).to_a
+      .sort_by { |task| [ task.project.name_normalized, task.name_normalized ] }
+      .group_by { |task| task.project.name }
+      .map { |project_name, tasks| [ project_name, tasks.map { |task| [ task.name, task.id ] } ] }
+  end
 end

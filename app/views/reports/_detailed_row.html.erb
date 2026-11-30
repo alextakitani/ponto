@@ -5,6 +5,13 @@
     turbo_stream — Frame não serve aqui: <turbo-frame> não é filho válido de
     <tbody> (form dentro de <table> só é HTML válido dentro de uma <td>). %>
 <tr id="<%= dom_id(row.entry, :report) %>" <%= tag.attributes(data: { entry_id: row.entry.id, date: row.date.iso8601 }) %>>
+  <%# Seleção pra edição em massa: o checkbox pertence ao form de lote que vive FORA
+      da tabela (atributo `form=`) — form aninhado com o inline-edit é HTML inválido. %>
+  <td class="report-detailed__select">
+    <%= check_box_tag "ids[]", row.entry.id, false, id: nil, form: "report-bulk-form",
+          aria: { label: t("reports.bulk.select_entry", description: row.description.presence || t("tracker.no_description")) },
+          data: { bulk_select_target: "item", action: "bulk-select#refresh" } %>
+  </td>
   <td>
     <%# Mesmo padrão do tracker: trunca com ellipsis; title no mouseover,
         tap/Tab foca e expande (focus-toggle reverte no 2º toque). %>
@@ -23,6 +30,13 @@
       <%= row.project.name %>
     <% else %>
       <span class="muted"><%= t("tracker.no_project") %></span>
+    <% end %>
+    <% if row.tags.any? %>
+      <span class="report-detailed__tags">
+        <% row.tags.sort_by(&:name_normalized).each do |tag| %>
+          <span class="tag-badge"><%= tag.name %></span>
+        <% end %>
+      </span>
     <% end %>
   </td>
   <td><%= row.client&.name || content_tag(:span, t("tracker.no_client"), class: "muted") %></td>

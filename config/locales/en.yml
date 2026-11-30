@@ -808,6 +808,24 @@ en:
       legend:
         one: "Projection: assumes %{count} more workday at %{average}/day, your average for the period."
         other: "Projection: assumes %{count} more workdays at %{average}/day, your average for the period."
+    bulk:
+      title: "Bulk edit"
+      select_all: "Select all entries"
+      select_entry: "Select %{description}"
+      selected:
+        one: "1 entry selected"
+        other: "%{count} entries selected"
+      clear: "Clear selection"
+      no_change: "Don't change"
+      no_task: "(no task)"
+      replace_description: "Replace description"
+      add_tags: "Add tags"
+      remove_tags: "Remove tags"
+      submit: "Apply to selected"
+      updated:
+        one: "1 entry updated."
+        other: "%{count} entries updated."
+      entry_error: "Nothing was changed. %{description}: %{message}"
     sections:
       summary: "Summary"
       detailed: "Detailed"

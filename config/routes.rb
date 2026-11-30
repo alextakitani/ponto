@@ -96,6 +96,9 @@ Rails.application.routes.draw do
     # é ação sem verbo padrão → sub-resource singular: POST /time_entries/:id/duplicate.
     resource :duplicate, only: :create, module: :time_entries
   end
+  # Edição em massa (Detailed do relatório): várias entries de uma vez — resource
+  # singular próprio, não custom action: PATCH /time_entry_batch.
+  resource :time_entry_batch, only: :update
 
   # Painel de admin (Q68) — PÁGINA ÚNICA em /admin (dashboard#show) com dois
   # resources REST por baixo. Regra do projeto (STYLE.md): ação sem verbo padrão

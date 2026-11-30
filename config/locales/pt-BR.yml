@@ -806,6 +806,24 @@ pt-BR:
       legend:
         one: "Previsão: considera mais %{count} dia útil a %{average}/dia, sua média no período."
         other: "Previsão: considera mais %{count} dias úteis a %{average}/dia, sua média no período."
+    bulk:
+      title: "Edição em massa"
+      select_all: "Selecionar todas as entradas"
+      select_entry: "Selecionar %{description}"
+      selected:
+        one: "1 entrada selecionada"
+        other: "%{count} entradas selecionadas"
+      clear: "Limpar seleção"
+      no_change: "Não alterar"
+      no_task: "(sem tarefa)"
+      replace_description: "Substituir descrição"
+      add_tags: "Adicionar tags"
+      remove_tags: "Remover tags"
+      submit: "Aplicar às selecionadas"
+      updated:
+        one: "1 entrada atualizada."
+        other: "%{count} entradas atualizadas."
+      entry_error: "Nada foi alterado. %{description}: %{message}"
     sections:
       summary: "Resumo"
       detailed: "Detalhado"

@@ -4,9 +4,21 @@
     A âncora do clique na barra aponta pro cabeçalho do dia.
     Assume rows presentes — o empty-state do período vazio vive no index (07/07).
     9ª coluna (Fatia 5.3): menu ⋮ Editar/Excluir/Dividir, edição inline na tabela. %>
+<%# Edição em massa: o bulk_select (Stimulus) só faz o que é client-side — contar a
+    seleção, marcar/desmarcar todas e mostrar a barra. O submit é um PATCH normal que
+    volta como turbo_stream recarregando o relatório inteiro (report_body). %>
+<%= tag.div data: { controller: "bulk-select",
+      bulk_select_one_value: t("reports.bulk.selected", count: 1),
+      bulk_select_other_value: t("reports.bulk.selected", count: "%{count}") } do %>
+<%= render "reports/bulk_form", report: report %>
+
 <table class="data-table report-detailed">
   <thead>
     <tr>
+      <th class="report-detailed__select">
+        <%= check_box_tag nil, nil, false, id: nil, aria: { label: t("reports.bulk.select_all") },
+              data: { bulk_select_target: "all", action: "bulk-select#toggleAll" } %>
+      </th>
       <th><%= t("common.labels.description") %></th>
       <th><%= t("common.labels.project") %></th>
       <th><%= t("common.labels.client") %></th>
@@ -24,7 +36,7 @@
       <%# Cabeçalho do dia: âncora do clique na barra (id + tabindex pro foco do
           report_day_controller) e alvo do destaque em bloco (data-date). %>
       <tr class="report-detailed__day" id="<%= report_day_anchor_id(date) %>" tabindex="-1" data-date="<%= date.iso8601 %>">
-        <td colspan="9">
+        <td colspan="10">
           <div class="report-detailed__day-bar">
             <span class="report-detailed__day-label"><%= tracker_day_label(date) %></span>
             <span class="tabular-nums">
@@ -42,3 +54,4 @@
     <% end %>
   </tbody>
 </table>
+<% end %>

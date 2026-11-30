@@ -506,7 +506,7 @@
 
 /* A célula de projeto não quebra — a bolinha caía numa linha e o nome noutra,
    esticando linhas aleatórias. */
-.report-detailed tbody td:nth-child(2) {
+.report-detailed tbody td:nth-child(3) {
   white-space: nowrap;
 }
 
@@ -538,6 +538,70 @@
    pra teclado (:focus-visible); só puxamos pra dentro pra não sobrepor as vizinhas. */
 .report-detailed tr[tabindex]:focus-visible {
   outline-offset: -2px;
+}
+
+/* --- Edição em massa ----------------------------------------------------------- */
+/* Coluna do checkbox: estreita como a do ⋮. */
+.report-detailed__select {
+  width: 1%;
+  padding-right: 0;
+}
+
+/* Tags sob o nome do projeto — mesmo chip sem caixa do tracker. */
+.report-detailed__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: 2px;
+}
+
+.report-detailed__tags .tag-badge {
+  margin-left: 0;
+  border-color: transparent;
+}
+
+/* Barra do lote: aparece acima da tabela com a seleção. Fundo sutil de acento,
+   como a linha em edição — é "modo edição" pra várias linhas. */
+.report-bulk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: color-mix(in srgb, var(--color-accent) 4%, var(--color-surface));
+}
+
+.report-bulk[hidden] {
+  display: none;
+}
+
+.report-bulk__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.report-bulk__fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.report-bulk__fields .form-field {
+  min-width: 10rem;
+}
+
+.report-bulk__description {
+  flex: 1 1 14rem;
+}
+
+.report-bulk__check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 /* --- Edição inline na tabela (Fatia 5.3) ------------------------------------ */
@@ -694,11 +758,11 @@
      1ª linha, depois da duração — 4ª coluna só pra ele. */
   .report-detailed tr {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "desc desc dur  menu"
-      "proj cli  val  val"
-      "time time time time";
+      "sel desc desc dur  menu"
+      "sel proj cli  val  val"
+      "sel time time time time";
     column-gap: var(--space-2);
     row-gap: 2px;
     padding: var(--space-2) 0;
@@ -738,23 +802,24 @@
     border: none;
   }
 
-  /* Células por posição: 1 descrição · 2 projeto · 3 cliente · 4 tarefa (fora) ·
-     5 tempo · 6 faturável (fora) · 7 duração · 8 valor · 9 ações (⋮, Fatia 5.3). */
-  .report-detailed td:nth-child(1) { grid-area: desc; }
-  .report-detailed td:nth-child(2) { grid-area: proj; white-space: nowrap; }
-  .report-detailed td:nth-child(3) { grid-area: cli; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-subtle); }
-  .report-detailed td:nth-child(5) { grid-area: time; text-align: left; }
-  .report-detailed td:nth-child(7) { grid-area: dur; }
-  .report-detailed td:nth-child(8) { grid-area: val; text-align: right; }
-  .report-detailed td:nth-child(9) { grid-area: menu; }
+  /* Células por posição: 1 seleção (lote) · 2 descrição · 3 projeto · 4 cliente ·
+     5 tarefa (fora) · 6 tempo · 7 faturável (fora) · 8 duração · 9 valor · 10 ações (⋮). */
+  .report-detailed td:nth-child(1) { grid-area: sel; }
+  .report-detailed td:nth-child(2) { grid-area: desc; }
+  .report-detailed td:nth-child(3) { grid-area: proj; white-space: nowrap; }
+  .report-detailed td:nth-child(4) { grid-area: cli; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-subtle); }
+  .report-detailed td:nth-child(6) { grid-area: time; text-align: left; }
+  .report-detailed td:nth-child(8) { grid-area: dur; }
+  .report-detailed td:nth-child(9) { grid-area: val; text-align: right; }
+  .report-detailed td:nth-child(10) { grid-area: menu; }
 
   /* Horários + (raro) intervalo de data cruzando meia-noite ficam inline. */
   .report-detailed__time span {
     display: inline;
   }
 
-  .report-detailed td:nth-child(4),
-  .report-detailed td:nth-child(6) {
+  .report-detailed td:nth-child(5),
+  .report-detailed td:nth-child(7) {
     display: none;
   }
 

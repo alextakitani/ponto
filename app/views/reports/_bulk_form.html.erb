@@ -1,0 +1,82 @@
+<%# Barra de edição em massa (Detailed). Fica escondida até haver seleção. Os
+    checkboxes das linhas apontam pra este form via `form="report-bulk-form"`. Todo
+    campo começa em "não alterar" (valor vazio) — o TimeEntry::Batch só mexe no que
+    veio preenchido. O recorte atual viaja em hidden pro relatório recarregar igual. %>
+<%= form_with url: time_entry_batch_path, method: :patch, id: "report-bulk-form",
+      class: "report-bulk", hidden: true,
+      aria: { label: t("reports.bulk.title") },
+      data: { bulk_select_target: "bar" } do %>
+  <% to_form_params(report_context_params(report)).each do |param| %>
+    <%= hidden_field_tag param[:name], param[:value], id: nil %>
+  <% end %>
+
+  <div class="report-bulk__head">
+    <strong data-bulk-select-target="count"></strong>
+    <button type="button" class="btn btn--quiet btn--sm" data-action="bulk-select#clear">
+      <%= t("reports.bulk.clear") %>
+    </button>
+  </div>
+
+  <div class="report-bulk__fields">
+    <div class="form-field">
+      <%= label_tag "batch_billable", t("common.labels.billable") %>
+      <%= select_tag "batch[billable]",
+            options_for_select([ [ t("common.yes"), "true" ], [ t("common.no"), "false" ] ]),
+            include_blank: t("reports.bulk.no_change"), id: "batch_billable" %>
+    </div>
+
+    <div class="form-field">
+      <%= label_tag "batch_project_id", t("common.labels.project") %>
+      <%= select_tag "batch[project_id]",
+            options_for_select([ [ t("tracker.no_project"), TimeEntry::Batch::NONE ] ]) +
+              grouped_options_for_select(tracker_grouped_project_options),
+            include_blank: t("reports.bulk.no_change"), id: "batch_project_id" %>
+    </div>
+
+    <div class="form-field">
+      <%= label_tag "batch_task_id", t("common.labels.task") %>
+      <%= select_tag "batch[task_id]",
+            options_for_select([ [ t("reports.bulk.no_task"), TimeEntry::Batch::NONE ] ]) +
+              grouped_options_for_select(report_bulk_task_options),
+            include_blank: t("reports.bulk.no_change"), id: "batch_task_id" %>
+    </div>
+
+    <div class="form-field report-bulk__description">
+      <label class="report-bulk__check">
+        <%= check_box_tag "batch[replace_description]", "1", false, id: nil %>
+        <%= t("reports.bulk.replace_description") %>
+      </label>
+      <%= text_field_tag "batch[description]", nil, id: "batch_description",
+            placeholder: t("tracker.description_placeholder"),
+            aria: { label: t("common.labels.description") } %>
+    </div>
+
+    <% tags = Current.user.tags.active.alphabetical.to_a %>
+    <% if tags.any? %>
+      <% { add_tag_ids: "add_tags", remove_tag_ids: "remove_tags" }.each do |field, label_key| %>
+        <div class="tags-field">
+          <details class="tags-field__details" data-controller="menu">
+            <summary class="btn btn--quiet btn--sm">
+              <%= icon("tags") %>
+              <%= t("reports.bulk.#{label_key}") %>
+            </summary>
+            <div class="tags-field__panel">
+              <div class="tags-field__options">
+                <% tags.each do |tag| %>
+                  <label class="tags-field__option">
+                    <%= check_box_tag "batch[#{field}][]", tag.id, false, id: nil %>
+                    <span><%= tag.name %></span>
+                  </label>
+                <% end %>
+              </div>
+            </div>
+          </details>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="form-actions">
+    <%= submit_tag t("reports.bulk.submit"), class: "btn btn--sm" %>
+  </div>
+<% end %>
