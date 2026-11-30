@@ -1,4 +1,6 @@
-<%# Barra de edição em massa (Detailed). Fica escondida até haver seleção. Os
+<%# Barra de edição em massa (Detailed). Fica escondida até haver seleção e mora
+    DEPOIS da tabela, grudada no rodapé da área visível (sticky) — aparecer não
+    empurra as linhas e o Aplicar fica à mão em qualquer ponto da lista. Os
     checkboxes das linhas apontam pra este form via `form="report-bulk-form"`. Todo
     campo começa em "não alterar" (valor vazio) — o TimeEntry::Batch só mexe no que
     veio preenchido. O recorte atual viaja em hidden pro relatório recarregar igual. %>
@@ -10,73 +12,84 @@
     <%= hidden_field_tag param[:name], param[:value], id: nil %>
   <% end %>
 
+  <%# Linha de comando: contagem + limpar à esquerda, a ação primária à direita. %>
   <div class="report-bulk__head">
-    <strong data-bulk-select-target="count"></strong>
-    <button type="button" class="btn btn--quiet btn--sm" data-action="bulk-select#clear">
+    <strong class="report-bulk__count tabular-nums" data-bulk-select-target="count" aria-live="polite"></strong>
+    <button type="button" class="btn btn--quiet btn--sm" data-action="bulk-select#clear"
+            aria-label="<%= t("reports.bulk.clear_selection") %>">
+      <%= icon("x", class: "icon--sm") %>
       <%= t("reports.bulk.clear") %>
     </button>
-  </div>
-
-  <div class="report-bulk__fields">
-    <div class="form-field">
-      <%= label_tag "batch_billable", t("common.labels.billable") %>
-      <%= select_tag "batch[billable]",
-            options_for_select([ [ t("common.yes"), "true" ], [ t("common.no"), "false" ] ]),
-            include_blank: t("reports.bulk.no_change"), id: "batch_billable" %>
-    </div>
-
-    <div class="form-field">
-      <%= label_tag "batch_project_id", t("common.labels.project") %>
-      <%= select_tag "batch[project_id]",
-            options_for_select([ [ t("tracker.no_project"), TimeEntry::Batch::NONE ] ]) +
-              grouped_options_for_select(tracker_grouped_project_options),
-            include_blank: t("reports.bulk.no_change"), id: "batch_project_id" %>
-    </div>
-
-    <div class="form-field">
-      <%= label_tag "batch_task_id", t("common.labels.task") %>
-      <%= select_tag "batch[task_id]",
-            options_for_select([ [ t("reports.bulk.no_task"), TimeEntry::Batch::NONE ] ]) +
-              grouped_options_for_select(report_bulk_task_options),
-            include_blank: t("reports.bulk.no_change"), id: "batch_task_id" %>
-    </div>
-
-    <div class="form-field report-bulk__description">
-      <label class="report-bulk__check">
-        <%= check_box_tag "batch[replace_description]", "1", false, id: nil %>
-        <%= t("reports.bulk.replace_description") %>
-      </label>
-      <%= text_field_tag "batch[description]", nil, id: "batch_description",
-            placeholder: t("tracker.description_placeholder"),
-            aria: { label: t("common.labels.description") } %>
-    </div>
-
-    <% tags = Current.user.tags.active.alphabetical.to_a %>
-    <% if tags.any? %>
-      <% { add_tag_ids: "add_tags", remove_tag_ids: "remove_tags" }.each do |field, label_key| %>
-        <div class="tags-field">
-          <details class="tags-field__details" data-controller="menu">
-            <summary class="btn btn--quiet btn--sm">
-              <%= icon("tags") %>
-              <%= t("reports.bulk.#{label_key}") %>
-            </summary>
-            <div class="tags-field__panel">
-              <div class="tags-field__options">
-                <% tags.each do |tag| %>
-                  <label class="tags-field__option">
-                    <%= check_box_tag "batch[#{field}][]", tag.id, false, id: nil %>
-                    <span><%= tag.name %></span>
-                  </label>
-                <% end %>
-              </div>
-            </div>
-          </details>
-        </div>
-      <% end %>
+    <%= button_tag type: "submit", name: nil, class: "btn report-bulk__apply" do %>
+      <%= icon("check") %>
+      <%= t("reports.bulk.submit") %>
     <% end %>
   </div>
 
-  <div class="form-actions">
-    <%= submit_tag t("reports.bulk.submit"), class: "btn btn--sm" %>
+  <div class="report-bulk__body">
+    <div class="report-bulk__fields">
+      <div class="form-field report-bulk__field">
+        <%= label_tag "batch_billable", t("common.labels.billable") %>
+        <%= select_tag "batch[billable]",
+              options_for_select([ [ t("common.yes"), "true" ], [ t("common.no"), "false" ] ]),
+              include_blank: t("reports.bulk.no_change"), id: "batch_billable" %>
+      </div>
+
+      <div class="form-field report-bulk__field">
+        <%= label_tag "batch_project_id", t("common.labels.project") %>
+        <%= select_tag "batch[project_id]",
+              options_for_select([ [ t("tracker.no_project"), TimeEntry::Batch::NONE ] ]) +
+                grouped_options_for_select(tracker_grouped_project_options),
+              include_blank: t("reports.bulk.no_change"), id: "batch_project_id" %>
+      </div>
+
+      <div class="form-field report-bulk__field">
+        <%= label_tag "batch_task_id", t("common.labels.task") %>
+        <%= select_tag "batch[task_id]",
+              options_for_select([ [ t("reports.bulk.no_task"), TimeEntry::Batch::NONE ] ]) +
+                grouped_options_for_select(report_bulk_task_options),
+              include_blank: t("reports.bulk.no_change"), id: "batch_task_id" %>
+      </div>
+
+      <%# O checkbox ocupa o lugar do label: marcado com o campo vazio = LIMPAR a
+          descrição. Digitar marca sozinho (bulk-select#syncReplace) — sem isso o
+          texto digitado seria ignorado em silêncio. %>
+      <div class="form-field report-bulk__field">
+        <label class="report-bulk__check">
+          <%= check_box_tag "batch[replace_description]", "1", false, id: nil,
+                data: { bulk_select_target: "replace" } %>
+          <%= t("reports.bulk.replace_description") %>
+        </label>
+        <%= text_field_tag "batch[description]", nil, id: "batch_description",
+              placeholder: t("reports.bulk.description_placeholder"),
+              aria: { label: t("common.labels.description") },
+              data: { action: "input->bulk-select#syncReplace" } %>
+      </div>
+    </div>
+
+    <%# Tags: duas fileiras rotuladas de chips-checkbox, sempre à vista — o que está
+        marcado É o que será aplicado (zero JS, sem popover pra descobrir). %>
+    <% tags = Current.user.tags.active.alphabetical.to_a %>
+    <% if tags.any? %>
+      <div class="report-bulk__tags">
+        <% { add_tag_ids: [ "add_tags", "plus" ], remove_tag_ids: [ "remove_tags", "x" ] }.each do |field, (label_key, icon_name)| %>
+          <div class="report-bulk__tagset report-bulk__tagset--<%= label_key.dasherize %>"
+               role="group" aria-labelledby="report-bulk-<%= label_key.dasherize %>">
+            <span class="report-bulk__tagset-label" id="report-bulk-<%= label_key.dasherize %>">
+              <%= icon(icon_name, class: "icon--sm") %>
+              <%= t("reports.bulk.#{label_key}") %>
+            </span>
+            <div class="report-bulk__chips">
+              <% tags.each do |tag| %>
+                <label class="report-bulk__chip">
+                  <%= check_box_tag "batch[#{field}][]", tag.id, false, id: nil %>
+                  <span><%= tag.name %></span>
+                </label>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 <% end %>

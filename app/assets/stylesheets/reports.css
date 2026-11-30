@@ -560,48 +560,163 @@
   border-color: transparent;
 }
 
-/* Barra do lote: aparece acima da tabela com a seleção. Fundo sutil de acento,
-   como a linha em edição — é "modo edição" pra várias linhas. */
+/* Linha selecionada: lavagem de acento — o checkbox marcado não é o único sinal. */
+.report-detailed tbody tr:has(.report-detailed__select input:checked) {
+  background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+/* Barra do lote: painel elevado DEPOIS da tabela, grudado no rodapé da área que
+   rola (.shell-main) enquanto a tabela estiver na tela. Aparecer não empurra as
+   linhas, e contagem + Aplicar ficam à mão em qualquer ponto da lista. z-index 5:
+   acima das linhas, abaixo da tab bar (10) e dos menus ⋮ (11). */
 .report-bulk {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: 5;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-top: 2px solid var(--color-accent);
   border-radius: var(--radius);
-  background-color: color-mix(in srgb, var(--color-accent) 4%, var(--color-surface));
+  background-color: var(--color-surface-raised);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
 }
 
+/* (0,2,0): vence qualquer `display` da barra, inclusive nas media queries. */
 .report-bulk[hidden] {
   display: none;
 }
 
+/* Linha de comando: contagem + limpar à esquerda, Aplicar (primário) à direita. */
 .report-bulk__head {
   display: flex;
   align-items: center;
   gap: var(--space-3);
 }
 
-.report-bulk__fields {
+.report-bulk__count {
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.report-bulk__apply {
+  margin-left: auto;
+}
+
+.report-bulk__body {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  flex-direction: column;
   gap: var(--space-3);
 }
 
-.report-bulk__fields .form-field {
-  min-width: 10rem;
+/* Campos numa fileira só, controles alinhados pela base. A 1ª trilha (faturável)
+   tem a MESMA largura da coluna de rótulos das tags — os chips nascem alinhados
+   com o campo Projeto. */
+.report-bulk__fields {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: end;
+  gap: var(--space-3);
 }
 
-.report-bulk__description {
-  flex: 1 1 14rem;
+.report-bulk__field label {
+  white-space: nowrap;
+}
+
+/* Campo com mudança pendente: o rótulo acende no acento (o valor escolhido segue
+   sendo o sinal principal). */
+.report-bulk__field:has(option:checked:not([value=""])) label,
+.report-bulk__field:has(input[type="checkbox"]:checked) label {
+  color: var(--color-accent);
 }
 
 .report-bulk__check {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  cursor: pointer;
+}
+
+/* Tags: duas fileiras [rótulo | chips], separadas dos campos por uma divisória. */
+.report-bulk__tags {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.report-bulk__tagset {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.report-bulk__tagset-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  /* Mesma altura de linha do chip (com a borda) — rótulo e 1ª fileira na mesma base. */
+  padding: 3px 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+/* Muitas tags: até ~3 fileiras, depois rola. O padding/margin de 3px dá espaço pro
+   anel de foco do chip não ser cortado pelo overflow. */
+.report-bulk__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  max-height: 5.75rem;
+  margin: -3px;
+  padding: 3px;
+  overflow-y: auto;
+}
+
+/* Chip-checkbox: o checkbox nativo fica VISÍVEL (estado não depende só de cor). */
+.report-bulk__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 2px var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.report-bulk__chip:hover {
+  border-color: var(--color-border-strong);
+}
+
+.report-bulk__chip:has(:checked) {
+  border-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+}
+
+/* O anel de foco é do CHIP (teclado); o checkbox de dentro abre mão do anel global
+   de input:focus — senão o clique desenhava dois. */
+.report-bulk__chip:has(:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.report-bulk__chip input:focus {
+  box-shadow: none;
+}
+
+/* Remover: a tag marcada sai riscada — prévia do efeito. */
+.report-bulk__tagset--remove-tags .report-bulk__chip:has(:checked) span {
+  text-decoration: line-through;
 }
 
 /* --- Edição inline na tabela (Fatia 5.3) ------------------------------------ */
@@ -821,6 +936,39 @@
   .report-detailed td:nth-child(5),
   .report-detailed td:nth-child(7) {
     display: none;
+  }
+
+  /* Barra do lote: gruda ACIMA da bottom tab bar (3rem + safe-area). Campos em 2
+     colunas, tags com o rótulo em cima; o miolo rola por dentro pra barra nunca
+     tomar a tela — a linha de comando (contagem/Aplicar) fica sempre visível. */
+  .report-bulk {
+    bottom: calc(3rem + var(--space-2) + env(safe-area-inset-bottom, 0px));
+    padding: var(--space-3);
+  }
+
+  .report-bulk__body {
+    max-height: 40dvh;
+    margin: -3px;
+    padding: 3px;
+    overflow-y: auto;
+  }
+
+  .report-bulk__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .report-bulk__tagset {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .report-bulk__chips {
+    max-height: none;
+  }
+
+  .report-bulk__chip {
+    padding: var(--space-1) var(--space-2);
   }
 
   /* Gráficos empilham (donut sobre as barras) em vez de espremer lado a lado. */

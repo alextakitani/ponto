@@ -6,12 +6,12 @@
     9ª coluna (Fatia 5.3): menu ⋮ Editar/Excluir/Dividir, edição inline na tabela. %>
 <%# Edição em massa: o bulk_select (Stimulus) só faz o que é client-side — contar a
     seleção, marcar/desmarcar todas e mostrar a barra. O submit é um PATCH normal que
-    volta como turbo_stream recarregando o relatório inteiro (report_body). %>
+    volta como turbo_stream recarregando o relatório inteiro (report_body). A barra
+    vem DEPOIS da tabela (sticky no rodapé), mas dentro deste wrapper: é ele que
+    delimita até onde ela gruda. %>
 <%= tag.div data: { controller: "bulk-select",
       bulk_select_one_value: t("reports.bulk.selected", count: 1),
       bulk_select_other_value: t("reports.bulk.selected", count: "%{count}") } do %>
-<%= render "reports/bulk_form", report: report %>
-
 <table class="data-table report-detailed">
   <thead>
     <tr>
@@ -54,4 +54,6 @@
     <% end %>
   </tbody>
 </table>
+
+<%= render "reports/bulk_form", report: report %>
 <% end %>
