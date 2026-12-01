@@ -292,6 +292,7 @@ pt-BR:
       amount: "Valor"
       billable: "Faturável"
       client: "Cliente"
+      date: "Data"
       color: "Cor"
       currency: "Moeda"
       description: "Descrição"
@@ -538,7 +539,37 @@ pt-BR:
         action: "Instalar app"
         ios_hint_html: "No iPhone/iPad: toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>."
         unavailable: "Este dispositivo/navegador ainda não oferece instalação, ou o app já está instalado."
+  expenses:
+    source_note: "origem: %{source}"
+    source_note_with_rate: "%{source} × %{rate}"
+    update:
+      updated: "Despesa atualizada."
+    destroy:
+      destroyed: "Despesa apagada."
+    edit:
+      title: "Editar despesa"
   clients:
+    recurring_expenses:
+      title: "Despesas recorrentes"
+      description: "Valores fixos repassados a este cliente todo mês (ex.: uma assinatura que ele paga). No último dia do mês viram uma despesa no relatório, já convertida para a moeda do cliente pela cotação do dia."
+      per_month: "/ mês"
+      delete_confirm: "Apagar a despesa recorrente “%{name}”? As despesas já lançadas continuam no relatório."
+      empty: "Nenhuma despesa recorrente."
+      new_link: "Nova despesa recorrente"
+      create:
+        created: "Despesa recorrente criada."
+      update:
+        updated: "Despesa recorrente atualizada."
+      destroy:
+        destroyed: "Despesa recorrente apagada."
+      form:
+        description_placeholder: "ex.: Assinatura do Claude"
+        hint: "Se a moeda for diferente de %{currency} (a do cliente), o valor é convertido pela cotação do BCE do último dia do mês."
+        create: "Criar despesa recorrente"
+      new:
+        title: "Nova despesa recorrente"
+      edit:
+        title: "Editar despesa recorrente"
     archivals:
       created: "Cliente arquivado."
       destroyed: "Cliente desarquivado."
@@ -753,6 +784,9 @@ pt-BR:
         blank_cut: "informe o ponto de corte"
         invalid_cut: "ponto de corte inválido"
   reports:
+    expenses:
+      pending: "pendente"
+      delete_confirm: "Apagar esta despesa do mês? A recorrência não a recria."
     index:
       title: "Relatórios"
       lede: "O resumo consolidado do seu tempo. Entradas em andamento ficam de fora."
@@ -827,6 +861,7 @@ pt-BR:
         other: "%{count} entradas atualizadas."
       entry_error: "Nada foi alterado. %{description}: %{message}"
     sections:
+      expenses: "Despesas"
       summary: "Resumo"
       detailed: "Detalhado"
     group_dimensions:

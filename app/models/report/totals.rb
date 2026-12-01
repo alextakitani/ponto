@@ -6,11 +6,16 @@ class Report
   class Totals
     attr_reader :duration_seconds, :billable_seconds, :amounts
 
-    def self.from(rows)
+    # `expenses` (Q81): despesas repassadas entram só no dinheiro, nunca no tempo.
+    # Pendente (sem valor ainda) conta zero.
+    def self.from(rows, expenses: [])
       amounts = Hash.new(0)
       rows.each do |row|
         cents = row.amount_cents
         amounts[row.currency] += cents if cents.positive?
+      end
+      expenses.each do |expense|
+        amounts[expense.currency] += expense.amount_cents if expense.amount_cents.to_i.positive?
       end
 
       new(

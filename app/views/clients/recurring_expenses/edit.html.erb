@@ -1,0 +1,7 @@
+<% content_for :title, t(".title") %>
+
+<header class="page-header">
+  <div><h1><%= t(".title") %></h1></div>
+</header>
+
+<%= render "form", recurring_expense: @recurring_expense %>

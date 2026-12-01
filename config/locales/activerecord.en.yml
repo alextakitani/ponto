@@ -1,6 +1,16 @@
 en:
   activerecord:
     attributes:
+      recurring_expense:
+        amount: "Amount"
+        amount_cents: "Amount"
+        client: "Client"
+        currency: "Currency"
+        description: "Description"
+      expense:
+        amount: "Amount"
+        client: "Client"
+        description: "Description"
       access_request:
         email: "Email"
         name: "Name"
@@ -46,6 +56,10 @@ en:
         time_zone: "Time zone"
     errors:
       models:
+        recurring_expense:
+          attributes:
+            currency:
+              unknown_currency: "is not a valid currency"
         access_request:
           invalid_transition: "request has already been resolved (%{status})"
         client:

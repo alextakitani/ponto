@@ -63,7 +63,14 @@ Rails.application.routes.draw do
   #   desarquivar = DELETE /clients/:id/archival   (remove o arquivamento)
   resources :clients do
     resource :archival, only: %i[create destroy], module: :clients
+    # Despesas recorrentes repassadas ao cliente (Q81): criadas sob o cliente, ações
+    # de membro rasas (/recurring_expenses/:id).
+    resources :recurring_expenses, shallow: true, except: :show, module: :clients
   end
+
+  # Despesas geradas mês a mês (Q81). Nascem só pelo job; aqui o usuário corrige o
+  # valor ou apaga (= pula o mês). Index/show são JSON.
+  resources :expenses, only: %i[index show edit update destroy]
 
   resources :tags do
     resource :archival, only: %i[create destroy], module: :tags

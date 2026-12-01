@@ -10,6 +10,9 @@ class User < ApplicationRecord
   has_many :access_tokens, dependent: :destroy
   # Domínio isolado por user (Q23). dependent: :destroy leva a bolha junto na
   # deleção da conta (destroy_completely — Q33).
+  # Despesas antes dos clientes: o Client restringe a deleção com despesas (Q81).
+  has_many :expenses, dependent: :destroy
+  has_many :recurring_expenses, dependent: :destroy
   has_many :clients, dependent: :destroy
   has_many :projects, dependent: :destroy
   has_many :time_entries, dependent: :destroy
@@ -133,7 +136,9 @@ class User < ApplicationRecord
       projects.none? &&
       tasks.none? &&
       tags.none? &&
-      time_entries.none?
+      time_entries.none? &&
+      recurring_expenses.none? &&
+      expenses.none?
   end
 
   # Deletar conta = apagar a BOLHA inteira do usuário (Q33/Q33a). Hoje a bolha é

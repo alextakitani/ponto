@@ -37,6 +37,23 @@ class Account::ImportTest < ActiveSupport::TestCase
     assert_equal 15000, project.rate_cents
   end
 
+  test "despesas repassadas viajam com marca d'água e cotação intactas (Q81)" do
+    source = create_user(email: "source@example.com")
+    client = source.clients.create!(name: "Acme", currency: "EUR")
+    rule = client.recurring_expenses.create!(user: source, description: "Claude", amount_cents: 10000, currency: "USD", generated_through: Date.new(2026, 11, 30))
+    rule.expenses.create!(user: source, client: client, description: "Claude", spent_on: Date.new(2026, 11, 30),
+      amount_cents: 9179, source_amount_cents: 10000, source_currency: "USD", exchange_rate: "0.91794")
+
+    target = create_user(email: "target@example.com")
+    Account::Import.new(user: target, io: Account::Export.new(user: source).to_json).run!
+
+    imported_rule = target.recurring_expenses.sole
+    assert_equal Date.new(2026, 11, 30), imported_rule.generated_through
+    expense = target.expenses.sole
+    assert_equal imported_rule, expense.recurring_expense
+    assert_equal [ 9179, BigDecimal("0.91794") ], [ expense.amount_cents, expense.exchange_rate ]
+  end
+
   test "restaura preferências do user (name/time_zone/export_locale) sem tocar email/admin" do
     source = create_user(email: "src2@example.com", name: "Alex Prefs", time_zone: "America/Bahia", export_locale: "en")
     source.clients.create!(name: "Acme")

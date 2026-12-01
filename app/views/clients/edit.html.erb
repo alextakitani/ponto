@@ -7,3 +7,40 @@
 </header>
 
 <%= render "form", client: @client %>
+
+<%# Despesas recorrentes repassadas ao cliente (Q81). Só ao editar (o cliente existe). %>
+<section class="project-tasks">
+  <h2><%= t("clients.recurring_expenses.title") %></h2>
+  <p class="muted"><%= t("clients.recurring_expenses.description") %></p>
+  <div class="task-list">
+    <% if (recurring_expenses = @client.recurring_expenses.order(:id)).any? %>
+      <ul class="task-list__items">
+        <% recurring_expenses.each do |recurring_expense| %>
+          <li id="<%= dom_id(recurring_expense) %>" class="task-row">
+            <span class="task-row__name">
+              <%= recurring_expense.description %>
+              <span class="muted tabular-nums"><%= Money.new(recurring_expense.amount_cents, recurring_expense.currency).format %> <%= t("clients.recurring_expenses.per_month") %></span>
+            </span>
+            <div class="task-row__actions">
+              <%= link_to edit_recurring_expense_path(recurring_expense), class: "btn btn--quiet btn--sm" do %>
+                <%= icon("pencil", class: "icon--sm") %>
+                <%= t("common.actions.edit") %>
+              <% end %>
+              <%= button_to recurring_expense_path(recurring_expense), method: :delete, class: "btn btn--danger btn--sm",
+                    data: { turbo_confirm: t("clients.recurring_expenses.delete_confirm", name: recurring_expense.description) } do %>
+                <%= icon("trash-2", class: "icon--sm") %>
+                <%= t("common.actions.delete") %>
+              <% end %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="muted task-list__empty"><%= t("clients.recurring_expenses.empty") %></p>
+    <% end %>
+    <%= link_to new_client_recurring_expense_path(@client), class: "btn btn--quiet btn--sm" do %>
+      <%= icon("plus", class: "icon--sm") %>
+      <%= t("clients.recurring_expenses.new_link") %>
+    <% end %>
+  </div>
+</section>

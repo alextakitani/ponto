@@ -1,0 +1,37 @@
+<%= form_with model: recurring_expense, url: recurring_expense.persisted? ? recurring_expense_path(recurring_expense) : client_recurring_expenses_path(recurring_expense.client), class: "form-stack" do |form| %>
+  <% if recurring_expense.errors.any? %>
+    <div class="form-errors" role="alert">
+      <ul>
+        <% recurring_expense.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-field">
+    <%= form.label :description, t("common.labels.description") %>
+    <%= form.text_field :description, autofocus: true, autocomplete: "off",
+          placeholder: t("clients.recurring_expenses.form.description_placeholder") %>
+  </div>
+
+  <div class="form-row">
+    <div class="form-field">
+      <%= form.label :amount, t("common.labels.amount") %>
+      <%= form.text_field :amount, value: params.dig(:recurring_expense, :amount) || amount_field_value(recurring_expense),
+            placeholder: t("common.placeholders.rate"), inputmode: "decimal", class: "tabular-nums" %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :currency, t("common.labels.currency") %>
+      <%= form.select :currency, currency_options %>
+    </div>
+  </div>
+
+  <p class="muted"><%= t("clients.recurring_expenses.form.hint", currency: recurring_expense.client.currency) %></p>
+
+  <div class="form-actions">
+    <%= form.submit recurring_expense.persisted? ? t("common.actions.save") : t("clients.recurring_expenses.form.create"), class: "btn" %>
+    <%= link_to t("common.actions.cancel"), edit_client_path(recurring_expense.client), class: "btn btn--quiet" %>
+  </div>
+<% end %>

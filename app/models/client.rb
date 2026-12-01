@@ -18,6 +18,10 @@ class Client < ApplicationRecord
   # (só arquivar). Sem projetos → hard-delete segue permitido. O controller traduz o
   # erro do restrict numa mensagem amigável (não some silenciosamente).
   has_many :projects, dependent: :restrict_with_error
+  # Despesas repassadas (Q81): a regra some com o cliente; despesa já gerada é
+  # histórico faturado e bloqueia o hard-delete, como os projetos.
+  has_many :recurring_expenses, dependent: :destroy
+  has_many :expenses, dependent: :restrict_with_error
 
   # Moeda: normaliza pra upcase ANTES de validar (o form pode mandar "brl").
   normalizes :currency, with: ->(value) { value.to_s.strip.upcase.presence }

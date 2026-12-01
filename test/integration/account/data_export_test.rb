@@ -16,7 +16,7 @@ class Account::DataExportTest < ActionDispatch::IntegrationTest
     assert_match(/ponto-export-.*\.json/, response.headers["Content-Disposition"])
 
     document = JSON.parse(response.body)
-    assert_equal 1, document["schema_version"]
+    assert_equal 2, document["schema_version"]
     assert_equal "Acme", document["clients"].first["name"]
   end
 

@@ -11,7 +11,7 @@ class Account::ExportTest < ActiveSupport::TestCase
 
     document = Account::Export.new(user: user).as_json
 
-    assert_equal 1, document[:schema_version]
+    assert_equal 2, document[:schema_version]
     assert_equal 1, document[:clients].size
     assert_equal 1, document[:projects].size
     assert_equal 1, document[:tasks].size

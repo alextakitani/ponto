@@ -10,7 +10,9 @@ require "json"
 # round-trip revalorizaria o histórico. `allow_overlap` deixa passar sobreposições
 # preexistentes (o import preserva o histórico externo, não o valida).
 class Account::Import
-  SCHEMA_VERSION = 1
+  SCHEMA_VERSION = 2
+  # A v1 (antes das despesas — Q81) segue importável: só não traz despesas.
+  SUPPORTED_SCHEMA_VERSIONS = [ 1, 2 ].freeze
 
   Error = Class.new(StandardError)
 
@@ -44,6 +46,8 @@ class Account::Import
         tags = create_tags(document.fetch("tags", []))
         entries = create_time_entries(document.fetch("time_entries", []), projects, tasks)
         create_taggings(document.fetch("taggings", []), tags, entries)
+        rules = create_recurring_expenses(document.fetch("recurring_expenses", []), clients)
+        create_expenses(document.fetch("expenses", []), clients, rules)
 
         restore_preferences(document["user"])
 
@@ -72,7 +76,7 @@ class Account::Import
     end
 
     def validate_schema!(document)
-      unless document.is_a?(Hash) && document["schema_version"] == SCHEMA_VERSION
+      unless document.is_a?(Hash) && SUPPORTED_SCHEMA_VERSIONS.include?(document["schema_version"])
         raise Error, I18n.t("account.data_imports.errors.unsupported_schema_version", version: SCHEMA_VERSION)
       end
     end
@@ -157,6 +161,36 @@ class Account::Import
         Tagging.create!(
           tag: tags.fetch(row["tag_id"]),
           time_entry: entries.fetch(row["time_entry_id"])
+        )
+      end
+    end
+
+    # Marca d'água e valores entram como estão — o import não gera nem reconverte nada.
+    def create_recurring_expenses(rows, clients)
+      rows.to_h do |row|
+        rule = user.recurring_expenses.create!(
+          client: clients.fetch(row["client_id"]),
+          description: row["description"],
+          amount_cents: row["amount_cents"],
+          currency: row["currency"],
+          generated_through: row["generated_through"]
+        )
+        [ row["id"], rule ]
+      end
+    end
+
+    def create_expenses(rows, clients, rules)
+      rows.each do |row|
+        user.expenses.create!(
+          client: clients.fetch(row["client_id"]),
+          recurring_expense: rules[row["recurring_expense_id"]],
+          description: row["description"],
+          spent_on: row["spent_on"],
+          amount_cents: row["amount_cents"],
+          currency: row["currency"],
+          source_amount_cents: row["source_amount_cents"],
+          source_currency: row["source_currency"],
+          exchange_rate: row["exchange_rate"]
         )
       end
     end

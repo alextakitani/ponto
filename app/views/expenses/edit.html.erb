@@ -1,0 +1,41 @@
+<% content_for :title, t(".title") %>
+
+<header class="page-header">
+  <div>
+    <h1><%= t(".title") %></h1>
+    <p class="muted"><%= @expense.client.name %> · <%= l(@expense.spent_on, format: :numeric) %></p>
+  </div>
+</header>
+
+<%= form_with model: @expense, class: "form-stack" do |form| %>
+  <%= hidden_field_tag :return_to, expense_return_to %>
+
+  <% if @expense.errors.any? %>
+    <div class="form-errors" role="alert">
+      <ul>
+        <% @expense.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-field">
+    <%= form.label :description, t("common.labels.description") %>
+    <%= form.text_field :description, autocomplete: "off" %>
+  </div>
+
+  <div class="form-field">
+    <%= form.label :amount, "#{t("common.labels.amount")} (#{@expense.currency})" %>
+    <%= form.text_field :amount, value: params.dig(:expense, :amount) || amount_field_value(@expense),
+          autofocus: true, inputmode: "decimal", class: "tabular-nums" %>
+    <% if @expense.source_amount_cents && @expense.source_currency != @expense.currency %>
+      <p class="muted"><%= expense_source_note(@expense) %></p>
+    <% end %>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit t("common.actions.save"), class: "btn" %>
+    <%= link_to t("common.actions.cancel"), expense_return_to, class: "btn btn--quiet" %>
+  </div>
+<% end %>

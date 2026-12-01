@@ -44,8 +44,11 @@ class Report
 
     # A MATRIZ: uma linha por entry (started_at DESC, herdado do Report). Valores nativos
     # (Date/Float/String) — xlsx e csv consomem a MESMA coisa.
+    # Despesas repassadas (Q81) vêm no fim: uma linha cada, só cliente/descrição/data/
+    # valor — a soma da coluna Valor bate com os totais da tela.
     def rows_matrix
-      @report.rows.map { |row| build_row(row) }
+      @report.rows.map { |row| build_row(row) } +
+        @report.expenses.reverse.map { |expense| build_expense_row(expense) }
     end
 
     # CSV (stdlib): datas ISO, números decimais. Texto legível/importável.
@@ -100,6 +103,17 @@ class Report
           amount_number(row.amount_cents)  # 14 Valor (Float)
         ]
         multiple_currencies? ? cells + [ row.currency ] : cells
+      end
+
+      # Linha de despesa: sem tempo, sem rate. Pendente sai com o valor em branco.
+      def build_expense_row(expense)
+        cells = [
+          "", expense.client.name, expense.description, "", "",
+          t("common.yes"),
+          expense.spent_on, "", "", "", "", "", "",
+          expense.amount_cents ? amount_number(expense.amount_cents) : ""
+        ]
+        multiple_currencies? ? cells + [ expense.currency ] : cells
       end
 
       # Estilos por célula do xlsx: as colunas de DATA (índices 6 e 8) ganham date_style

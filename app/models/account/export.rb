@@ -6,7 +6,7 @@
 # sai como `rate_cents` (int) + `currency` (string), decisão Q11/Q20. Datas em ISO8601
 # UTC. Tudo escopado por `user.` (nada de outra conta vaza — isolamento Q23).
 class Account::Export
-  SCHEMA_VERSION = 1
+  SCHEMA_VERSION = 2 # 2 = + despesas repassadas (Q81)
 
   def initialize(user:)
     @user = user
@@ -31,7 +31,9 @@ class Account::Export
       tasks: tasks,
       tags: tags,
       time_entries: time_entries,
-      taggings: taggings
+      taggings: taggings,
+      recurring_expenses: recurring_expenses,
+      expenses: expenses
     }
   end
 
@@ -120,6 +122,36 @@ class Account::Export
           id: tagging.id,
           tag_id: tagging.tag_id,
           time_entry_id: tagging.time_entry_id
+        }
+      end
+    end
+
+    def recurring_expenses
+      user.recurring_expenses.order(:id).map do |rule|
+        {
+          id: rule.id,
+          client_id: rule.client_id,
+          description: rule.description,
+          amount_cents: rule.amount_cents,
+          currency: rule.currency,
+          generated_through: rule.generated_through.iso8601
+        }
+      end
+    end
+
+    def expenses
+      user.expenses.order(:id).map do |expense|
+        {
+          id: expense.id,
+          client_id: expense.client_id,
+          recurring_expense_id: expense.recurring_expense_id,
+          description: expense.description,
+          spent_on: expense.spent_on.iso8601,
+          amount_cents: expense.amount_cents,
+          currency: expense.currency,
+          source_amount_cents: expense.source_amount_cents,
+          source_currency: expense.source_currency,
+          exchange_rate: expense.exchange_rate&.to_s
         }
       end
     end

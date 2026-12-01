@@ -44,6 +44,19 @@ class Report
       relation
     end
 
+    # Despesas repassadas (Q81) só respondem ao filtro de CLIENTE — são uma linha do
+    # cliente, sem projeto/tarefa/tag/descrição de tempo. Qualquer filtro dessas
+    # dimensões (ou "só não-faturável") as esconde; o balde "(sem cliente)" não as tem.
+    def apply_to_expenses(relation)
+      return relation.none if project_ids.any? || task_ids.any? || tag_ids.any? ||
+        description.present? || billable == false
+
+      real_client_ids = client_ids.reject { |id| id == NONE }
+      return relation if client_ids.empty?
+
+      real_client_ids.any? ? relation.where(client_id: real_client_ids) : relation.none
+    end
+
     def description_match?(_entry)
       true
     end

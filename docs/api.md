@@ -222,6 +222,42 @@ Shape: `{id, name, rate_cents, currency, note, archived_at, created_at, updated_
   respondem 200 com o JSON do recurso atualizado (mesmo shape do show).
   Token `read` → 401; recurso alheio → 404. Idempotentes.
 
+## 5b. Despesas repassadas (Q81)
+
+Valores fixos que o cliente paga todo mês (ex.: uma assinatura). A **regra**
+(`RecurringExpense`) vive sob o cliente; no último dia de cada mês (fuso do user)
+um job gera a **despesa** do mês (`Expense`) na moeda do cliente, convertida pela
+cotação do BCE do dia (Frankfurter) e congelada. Despesas entram nos totais e no
+export do relatório, nunca no tempo.
+
+Regra — shape: `{id, client_id, description, amount_cents, currency,
+generated_through, created_at, updated_at}`. `currency` é a moeda da ORIGEM (ex.:
+`USD`); `generated_through` = último fim de mês já gerado (só avança; a regra
+nunca retroage).
+
+- **`GET /clients/:client_id/recurring_expenses`** → 200 (array).
+- **`POST /clients/:client_id/recurring_expenses`** → 201 | 422. Body:
+  `{"recurring_expense": {"description": "Claude", "amount_cents": 10000,
+  "currency": "USD"}}`.
+- **`PATCH /recurring_expenses/:id`** → 200 | 422. Vale dos próximos meses em
+  diante.
+- **`DELETE /recurring_expenses/:id`** → 204. As despesas já geradas ficam
+  (`recurring_expense_id` vira `null`).
+
+Despesa — shape: `{id, client_id, recurring_expense_id, description, spent_on,
+amount_cents, currency, source_amount_cents, source_currency, exchange_rate,
+created_at, updated_at}`. `amount_cents` `null` = conversão **pendente** (a
+cotação falhou; o job tenta de novo a cada hora). `exchange_rate` é string
+decimal (`"0.91794"`) ou `null` (mesma moeda, ou valor corrigido à mão).
+
+- **`GET /expenses`** → 200 (paginado). Params: `client_id`, `from`/`to`
+  (`YYYY-MM-DD`, sobre `spent_on`).
+- **`GET /expenses/:id`** → 200 | 404.
+- **`PATCH /expenses/:id`** → 200 | 422. Body: `{"expense": {"amount_cents":
+  9250, "description": "..."}}`. Mudar o valor descarta a `exchange_rate`.
+- **`DELETE /expenses/:id`** → 204. Pula o mês: a regra não recria.
+- Não há `POST /expenses`: despesas nascem só pela regra.
+
 ## 6. Projects
 
 Shape (`projects/_project.json.jbuilder`):
@@ -296,7 +332,10 @@ inválido → 401. Params: `period`
 `group_by`/`group_by_2` (`project|client|task|tag|description`),
 `rounding=on` + `rounding_block` (`5|15|30`) + `rounding_direction`
 (`nearest|up|down`), `export_locale` (`pt-BR|en`). Só entries finalizados
-entram (`report.rb:52–57`).
+entram (`report.rb:52–57`). Despesas do período (§5b) vêm no fim, uma linha
+cada (cliente, descrição, data, valor; pendente = valor em branco); só o filtro
+de cliente as mantém — filtro de projeto/tarefa/tag/descrição ou
+`billable=false` as tira.
 
 ## 9b. Preferências do usuário
 
@@ -347,6 +386,10 @@ atualização segue só-web (form HTML) — sem PATCH JSON destas preferências.
 | GET / POST | `/projects/:project_id/tasks` | sim |
 | GET / PATCH / DELETE | `/tasks/:id` | sim |
 | POST / DELETE | `/clients/:id/archival` · `/projects/:id/archival` · `/tasks/:task_id/archival` · `/tags/:id/archival` | sim (200, recurso atualizado) |
+| GET / POST | `/clients/:client_id/recurring_expenses` | sim |
+| PATCH / DELETE | `/recurring_expenses/:id` | sim |
+| GET | `/expenses` | sim (paginado) |
+| GET / PATCH / DELETE | `/expenses/:id` | sim |
 | GET | `/preferences` | sim (só show; preferências do user) |
 | GET | `/reports/export.xlsx\|.csv` | sim (arquivo) |
 | GET | `/reports` | **não** (HTML) |

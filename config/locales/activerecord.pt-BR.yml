@@ -7,6 +7,16 @@
 pt-BR:
   activerecord:
     attributes:
+      recurring_expense:
+        amount: "Valor"
+        amount_cents: "Valor"
+        client: "Cliente"
+        currency: "Moeda"
+        description: "Descrição"
+      expense:
+        amount: "Valor"
+        client: "Cliente"
+        description: "Descrição"
       access_request:
         email: "E-mail"
         name: "Nome"
@@ -52,6 +62,10 @@ pt-BR:
         time_zone: "Fuso horário"
     errors:
       models:
+        recurring_expense:
+          attributes:
+            currency:
+              unknown_currency: "não é uma moeda válida"
         access_request:
           invalid_transition: "pedido já resolvido (%{status})"
         client:

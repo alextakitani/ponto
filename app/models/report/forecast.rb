@@ -44,6 +44,11 @@ class Report
       @amounts = project_amounts(rows)
     end
 
+    # Valores fixos (despesas repassadas — Q81) somados por moeda, sem projeção.
+    def add_fixed(amounts)
+      amounts.each { |currency, cents| @amounts[currency] = @amounts.fetch(currency, 0) + cents }
+    end
+
     # Segundos que a projeção assume que ainda serão trabalhados no período.
     def projected_seconds
       average_seconds * remaining_workdays

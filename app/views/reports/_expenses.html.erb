@@ -1,0 +1,45 @@
+<%# Despesas do período (Q81). Corrigir valor → tela de edição (volta pro relatório
+    com os mesmos filtros); excluir = pular o mês (a regra não recria). %>
+<table class="data-table report-expenses">
+  <thead>
+    <tr>
+      <th><%= t("common.labels.date") %></th>
+      <th><%= t("common.labels.client") %></th>
+      <th><%= t("common.labels.description") %></th>
+      <th class="report-summary__num"><%= t("common.labels.amount") %></th>
+      <th aria-label="<%= t("common.labels.actions") %>"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% expenses.each do |expense| %>
+      <tr id="<%= dom_id(expense) %>">
+        <td class="tabular-nums"><%= l(expense.spent_on, format: :numeric) %></td>
+        <td><%= expense.client.name %></td>
+        <td>
+          <%= expense.description %>
+          <% if expense.source_amount_cents && expense.source_currency != expense.currency %>
+            <span class="muted"><%= expense_source_note(expense) %></span>
+          <% end %>
+        </td>
+        <td class="report-summary__num tabular-nums">
+          <% if expense.pending? %>
+            <span class="tag-badge tag-badge--danger"><%= t("reports.expenses.pending") %></span>
+          <% else %>
+            <%= Money.new(expense.amount_cents, expense.currency).format %>
+          <% end %>
+        </td>
+        <td class="report-expenses__actions">
+          <%= link_to edit_expense_path(expense, return_to: request.fullpath), class: "btn btn--quiet btn--sm" do %>
+            <%= icon("pencil", class: "icon--sm") %>
+            <%= t("common.actions.edit") %>
+          <% end %>
+          <%= button_to expense_path(expense), method: :delete, class: "btn btn--danger btn--sm",
+                data: { turbo_confirm: t("reports.expenses.delete_confirm") } do %>
+            <%= icon("trash-2", class: "icon--sm") %>
+            <%= t("common.actions.delete") %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

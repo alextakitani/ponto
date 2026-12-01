@@ -18,6 +18,14 @@
       <% report.groups.each do |group| %>
         <%= render "reports/group_row", group: group, level: 1 %>
       <% end %>
+      <%# Despesas (Q81) fixadas antes do total — senão o rodapé não bate com os grupos. %>
+      <% if report.expenses.any? %>
+        <tr class="report-summary__expenses">
+          <td><%= t("reports.sections.expenses") %></td>
+          <td class="report-summary__num tabular-nums muted"><%= t("common.none") %></td>
+          <td class="report-summary__num tabular-nums"><%= report_amounts(Report::Totals.from([], expenses: report.expenses).amounts) %></td>
+        </tr>
+      <% end %>
     </tbody>
     <tfoot>
       <tr class="report-summary__total">

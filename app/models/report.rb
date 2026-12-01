@@ -30,7 +30,18 @@ class Report
   # Totais do topo (Q21/Q43): tempo, tempo faturável, e amounts POR MOEDA (nunca soma
   # moedas diferentes — Q43).
   def totals
-    @totals ||= Totals.from(rows)
+    @totals ||= Totals.from(rows, expenses: expenses)
+  end
+
+  # Despesas repassadas ao cliente no período (Q81): linhas só de dinheiro, FORA de
+  # `rows` (não têm tempo — barras, donut, agrupamento e previsão de horas as
+  # ignoram). Entram nos totais e no export. Data de calendário, sem fuso.
+  def expenses
+    @expenses ||= filters
+      .apply_to_expenses(user.expenses.where(spent_on: period.first_date..period.last_date))
+      .includes(:client)
+      .order(spent_on: :desc, id: :desc)
+      .to_a
   end
 
   # Série diária pras barras (Q6/Q21): uma barra por DIA do período com as horas do
@@ -56,6 +67,9 @@ class Report
       today: Time.current.in_time_zone(time_zone).to_date,
       time_zone: time_zone
     )
+    # Despesas já lançadas somam ao previsto sem projeção (valor fixo, não ritmo).
+    @forecast&.add_fixed(Totals.from([], expenses: expenses).amounts)
+    @forecast
   end
 
   private

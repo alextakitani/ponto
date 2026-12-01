@@ -294,6 +294,7 @@ en:
       amount: "Amount"
       billable: "Billable"
       client: "Client"
+      date: "Date"
       color: "Color"
       currency: "Currency"
       description: "Description"
@@ -540,7 +541,37 @@ en:
         action: "Install app"
         ios_hint_html: "On iPhone/iPad: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>."
         unavailable: "This device/browser doesn't offer installation yet, or the app is already installed."
+  expenses:
+    source_note: "source: %{source}"
+    source_note_with_rate: "%{source} × %{rate}"
+    update:
+      updated: "Expense updated."
+    destroy:
+      destroyed: "Expense deleted."
+    edit:
+      title: "Edit expense"
   clients:
+    recurring_expenses:
+      title: "Recurring expenses"
+      description: "Fixed amounts passed on to this client every month (e.g. a subscription they pay for). On the last day of the month they become an expense in the report, converted to the client’s currency at that day’s rate."
+      per_month: "/ month"
+      delete_confirm: "Delete the recurring expense “%{name}”? Expenses already added stay in the report."
+      empty: "No recurring expenses."
+      new_link: "New recurring expense"
+      create:
+        created: "Recurring expense created."
+      update:
+        updated: "Recurring expense updated."
+      destroy:
+        destroyed: "Recurring expense deleted."
+      form:
+        description_placeholder: "e.g. Claude subscription"
+        hint: "If the currency differs from %{currency} (the client’s), the amount is converted at the ECB rate of the last day of the month."
+        create: "Create recurring expense"
+      new:
+        title: "New recurring expense"
+      edit:
+        title: "Edit recurring expense"
     archivals:
       created: "Client archived."
       destroyed: "Client unarchived."
@@ -755,6 +786,9 @@ en:
         blank_cut: "enter the cut point"
         invalid_cut: "invalid cut point"
   reports:
+    expenses:
+      pending: "pending"
+      delete_confirm: "Delete this month’s expense? The recurrence won’t recreate it."
     index:
       title: "Reports"
       lede: "The consolidated summary of your time. Running entries are left out."
@@ -829,6 +863,7 @@ en:
         other: "%{count} entries updated."
       entry_error: "Nothing was changed. %{description}: %{message}"
     sections:
+      expenses: "Expenses"
       summary: "Summary"
       detailed: "Detailed"
     group_dimensions:
