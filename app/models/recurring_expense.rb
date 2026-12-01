@@ -27,19 +27,27 @@ class RecurringExpense < ApplicationRecord
   # Gera as despesas dos meses fechados desde a marca d'água até `today` (inclusive o
   # mês corrente se hoje é o último dia). Recupera meses perdidos se o job falhou.
   # `rate_lookup` é injetável pra os testes não tocarem a rede.
+  #
+  # Cliente arquivado: a marca d'água avança SEM gerar — desarquivar não despeja os
+  # meses parados de uma vez. A cotação é buscada FORA da transação (é HTTP; não
+  # segura o lock de escrita do SQLite).
   def generate_due_expenses(today: user_today, rate_lookup: ExchangeRate.method(:fetch))
-    return if client.archived?
-
     while (month_end = generated_through.next_day.end_of_month) <= today
+      expense = build_expense_for(month_end, rate_lookup) unless client.archived?
+
       transaction do
-        expenses.create!(user: user, client: client, description: description, spent_on: month_end,
-          source_amount_cents: amount_cents, source_currency: currency).convert!(rate_lookup)
+        expense&.save!
         update!(generated_through: month_end)
       end
     end
   end
 
   private
+    def build_expense_for(month_end, rate_lookup)
+      expenses.build(user: user, client: client, description: description, spent_on: month_end,
+        source_amount_cents: amount_cents, source_currency: currency).tap { _1.resolve_amount(rate_lookup) }
+    end
+
     def user_today
       Time.current.in_time_zone(user.time_zone).to_date
     end

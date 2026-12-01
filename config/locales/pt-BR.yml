@@ -551,7 +551,7 @@ pt-BR:
   clients:
     recurring_expenses:
       title: "Despesas recorrentes"
-      description: "Valores fixos repassados a este cliente todo mês (ex.: uma assinatura que ele paga). No último dia do mês viram uma despesa no relatório, já convertida para a moeda do cliente pela cotação do dia."
+      description: "Valores fixos repassados a este cliente todo mês (ex.: uma assinatura que ele paga). No último dia do mês viram uma despesa no relatório, já convertida para a moeda do cliente pela cotação mais recente do BCE."
       per_month: "/ mês"
       delete_confirm: "Apagar a despesa recorrente “%{name}”? As despesas já lançadas continuam no relatório."
       empty: "Nenhuma despesa recorrente."
@@ -564,7 +564,7 @@ pt-BR:
         destroyed: "Despesa recorrente apagada."
       form:
         description_placeholder: "ex.: Assinatura do Claude"
-        hint: "Se a moeda for diferente de %{currency} (a do cliente), o valor é convertido pela cotação do BCE do último dia do mês."
+        hint: "Se a moeda for diferente de %{currency} (a do cliente), o valor é convertido pela cotação mais recente do BCE no último dia do mês (em geral, a do dia útil anterior)."
         create: "Criar despesa recorrente"
       new:
         title: "Nova despesa recorrente"

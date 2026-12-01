@@ -553,7 +553,7 @@ en:
   clients:
     recurring_expenses:
       title: "Recurring expenses"
-      description: "Fixed amounts passed on to this client every month (e.g. a subscription they pay for). On the last day of the month they become an expense in the report, converted to the client’s currency at that day’s rate."
+      description: "Fixed amounts passed on to this client every month (e.g. a subscription they pay for). On the last day of the month they become an expense in the report, converted to the client’s currency at the latest ECB rate."
       per_month: "/ month"
       delete_confirm: "Delete the recurring expense “%{name}”? Expenses already added stay in the report."
       empty: "No recurring expenses."
@@ -566,7 +566,7 @@ en:
         destroyed: "Recurring expense deleted."
       form:
         description_placeholder: "e.g. Claude subscription"
-        hint: "If the currency differs from %{currency} (the client’s), the amount is converted at the ECB rate of the last day of the month."
+        hint: "If the currency differs from %{currency} (the client’s), the amount is converted at the latest ECB rate on the last day of the month (usually the previous business day’s)."
         create: "Create recurring expense"
       new:
         title: "New recurring expense"

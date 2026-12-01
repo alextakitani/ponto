@@ -977,3 +977,15 @@
     gap: var(--space-5);
   }
 }
+
+/* Despesas repassadas (Q81): tabela curta abaixo do Detailed. */
+.report-expenses__source {
+  margin-left: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.report-expenses__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}

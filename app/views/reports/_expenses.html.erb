@@ -18,7 +18,7 @@
         <td>
           <%= expense.description %>
           <% if expense.source_amount_cents && expense.source_currency != expense.currency %>
-            <span class="muted"><%= expense_source_note(expense) %></span>
+            <span class="muted report-expenses__source"><%= expense_source_note(expense) %></span>
           <% end %>
         </td>
         <td class="report-summary__num tabular-nums">
@@ -28,7 +28,8 @@
             <%= Money.new(expense.amount_cents, expense.currency).format %>
           <% end %>
         </td>
-        <td class="report-expenses__actions">
+        <td>
+          <div class="report-expenses__actions">
           <%= link_to edit_expense_path(expense, return_to: request.fullpath), class: "btn btn--quiet btn--sm" do %>
             <%= icon("pencil", class: "icon--sm") %>
             <%= t("common.actions.edit") %>
@@ -38,6 +39,7 @@
             <%= icon("trash-2", class: "icon--sm") %>
             <%= t("common.actions.delete") %>
           <% end %>
+          </div>
         </td>
       </tr>
     <% end %>

@@ -27,13 +27,20 @@ class Expense < ApplicationRecord
 
   # Resolve o valor na moeda do cliente a partir da origem. Mesma moeda = cópia; senão
   # converte pela cotação do dia da despesa. Sem cotação, fica pendente.
-  def convert!(rate_lookup)
+  # Não salva: quem chama decide (a busca da cotação fica fora de transação).
+  def resolve_amount(rate_lookup)
+    self.currency ||= client.currency
+
     if source_currency == currency
       self.amount_cents = source_amount_cents
     elsif (rate = rate_lookup.call(from: source_currency, to: currency, on: spent_on))
       self.exchange_rate = rate
       self.amount_cents = ExchangeRate.convert(source_amount_cents, from: source_currency, to: currency, rate: rate)
     end
+  end
+
+  def convert!(rate_lookup)
+    resolve_amount(rate_lookup)
     save!
   end
 

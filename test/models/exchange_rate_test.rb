@@ -8,6 +8,10 @@ class ExchangeRateTest < ActiveSupport::TestCase
     assert_equal BigDecimal("0.91266"), ExchangeRate.parse(body, to: "EUR")
   end
 
+  test "taxa inteira no JSON também vale" do
+    assert_equal BigDecimal("154"), ExchangeRate.parse('{"rates":{"JPY":154}}', to: "JPY")
+  end
+
   test "corpo inválido ou sem a moeda vira nil" do
     assert_nil ExchangeRate.parse("<html>", to: "EUR")
     assert_nil ExchangeRate.parse('{"rates":{}}', to: "EUR")

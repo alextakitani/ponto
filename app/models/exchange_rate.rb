@@ -24,7 +24,7 @@ module ExchangeRate
   # Taxa positiva do corpo JSON, em BigDecimal (nunca Float); nil se ausente/inválida.
   def parse(body, to:)
     rate = JSON.parse(body.to_s, decimal_class: BigDecimal).dig("rates", to)
-    rate if rate.is_a?(BigDecimal) && rate.positive?
+    BigDecimal(rate.to_s) if rate.is_a?(Numeric) && rate.positive? # inteiro ("rates":{"JPY":154}) também
   rescue JSON::ParserError
     nil
   end

@@ -25,14 +25,33 @@ class ExpensesTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "valor inválido ou em branco re-renderiza o form com 422 nos dois idiomas" do
+    %w[pt-BR en].each do |locale|
+      @user.update!(locale: locale)
+
+      post client_recurring_expenses_path(@client), params: { recurring_expense: { description: "X", amount: "abc", currency: "USD" } }
+      assert_response :unprocessable_entity
+
+      post client_recurring_expenses_path(@client), params: { recurring_expense: { description: "X", amount: "", currency: "USD" } }
+      assert_response :unprocessable_entity
+
+      patch expense_path(@expense), params: { expense: { amount: "abc" } }
+      assert_response :unprocessable_entity
+    end
+  end
+
   test "o relatório do mês renderiza com a despesa (com e sem agrupamento)" do
+    project = @user.projects.create!(name: "Site", client: @client)
+    @user.time_entries.create!(project: project, started_at: Time.utc(2026, 11, 10, 12), ended_at: Time.utc(2026, 11, 10, 14))
+
     travel_to Time.utc(2026, 12, 1, 12) do
       get reports_path(period: "last_month")
       assert_response :success
       assert_select "#report-expenses-title"
 
-      get reports_path(period: "last_month", group_by: [ "project" ])
+      get reports_path(period: "last_month", group_by: "project")
       assert_response :success
+      assert_select ".report-summary__expenses"
     end
   end
 

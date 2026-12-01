@@ -10,6 +10,10 @@ module AmountInput
     validate :amount_input_parseable
   end
 
+  # O form re-renderizado com erro lê o campo de volta (texto como foi digitado).
+  attr_reader :amount_input
+  alias_method :amount, :amount_input
+
   def amount=(value)
     @amount_input = value
     @amount_input_given = true

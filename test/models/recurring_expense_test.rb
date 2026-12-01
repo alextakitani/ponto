@@ -91,6 +91,18 @@ class RecurringExpenseTest < ActiveSupport::TestCase
     recurring.generate_due_expenses(today: Date.new(2026, 11, 30), rate_lookup: @rate)
 
     assert_empty recurring.expenses
+    assert_equal Date.new(2026, 11, 30), recurring.reload.generated_through
+  end
+
+  test "desarquivar o cliente não despeja os meses em que ficou arquivado" do
+    recurring = rule
+    @client.update!(archived_at: Time.current)
+    recurring.generate_due_expenses(today: Date.new(2027, 1, 31), rate_lookup: @rate)
+    @client.update!(archived_at: nil)
+
+    recurring.generate_due_expenses(today: Date.new(2027, 2, 28), rate_lookup: @rate)
+
+    assert_equal [ Date.new(2027, 2, 28) ], recurring.expenses.pluck(:spent_on)
   end
 
   test "cliente de outra conta é rejeitado (Q23)" do
