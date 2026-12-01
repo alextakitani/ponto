@@ -18,6 +18,9 @@ class User < ApplicationRecord
   has_many :time_entries, dependent: :destroy
   has_many :tags, dependent: :destroy
   has_many :clockify_imports, dependent: :destroy
+  # Uso do app (Ahoy): some com a pessoa. Eventos antes das visitas (FK lógica).
+  has_many :ahoy_events, class_name: "Ahoy::Event", dependent: :delete_all
+  has_many :ahoy_visits, class_name: "Ahoy::Visit", dependent: :delete_all
   # `tasks` também pende direto do user (isolamento DIRETO Q23 — a Task carrega
   # user_id além de project_id), pra a deleção da conta levar a bolha inteira.
   has_many :tasks, dependent: :destroy

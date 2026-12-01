@@ -128,6 +128,9 @@ Rails.application.routes.draw do
     # config/initializers/mission_control_jobs.rb.
     mount MissionControl::Jobs::Engine => "/jobs", as: :jobs
 
+    # Uso do app (Ahoy, porte do NestHQ — 01/12/2026): contagens, nunca conteúdo.
+    resource :usage, only: :show, controller: :usage
+
     resources :users, only: %i[create destroy] do
       resource :suspension,  only: %i[create destroy], module: :users
       resource :admin_role,  only: %i[create destroy], module: :users

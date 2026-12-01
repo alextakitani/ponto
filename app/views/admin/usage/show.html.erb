@@ -1,0 +1,154 @@
+<% content_for :title, t(".title") %>
+<div class="admin usage">
+  <header class="admin__header usage__header">
+    <div>
+      <h1><%= t(".title") %></h1>
+      <p class="muted"><%= t(".lede") %></p>
+    </div>
+    <nav class="usage__periods" aria-label="<%= t(".period") %>">
+      <% Admin::UsageController::PERIODS.each_key do |days| %>
+        <%= link_to t(".days", count: days.to_i), admin_usage_path(period: days),
+              class: class_names("btn btn--sm", "btn--quiet": days != @period), aria: { current: days == @period ? "page" : nil } %>
+      <% end %>
+    </nav>
+  </header>
+
+  <section class="usage__kpis">
+    <% [ [ @totals[:today], t(".today") ], [ @totals[:week], t(".week") ], [ @totals[:month], t(".month") ],
+         [ usage_duration(@usage.time_per_person[:total_seconds]), t(".total_time") ] ].each do |value, label| %>
+      <div class="usage__kpi">
+        <span class="usage__kpi-value tabular-nums"><%= value %></span>
+        <span class="muted"><%= label %></span>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="admin__section">
+    <h2><%= t(".per_day") %></h2>
+    <% peak = [ @daily.map { _1[:new] + _1[:returning] }.max.to_i, 1 ].max %>
+    <div class="usage-days" role="img" aria-label="<%= t(".per_day") %>">
+      <% @daily.each do |day| %>
+        <div class="usage-days__col" title="<%= l(day[:date], format: :numeric) %> · <%= t(".new") %>: <%= day[:new] %> · <%= t(".returning") %>: <%= day[:returning] %>">
+          <span class="usage-days__returning" style="height: <%= (day[:returning] * 100.0 / peak).round %>%"></span>
+          <span class="usage-days__new" style="height: <%= (day[:new] * 100.0 / peak).round %>%"></span>
+        </div>
+      <% end %>
+    </div>
+    <p class="usage-legend muted">
+      <span class="usage-legend__swatch usage-legend__swatch--new"></span><%= t(".new") %>
+      <span class="usage-legend__swatch usage-legend__swatch--returning"></span><%= t(".returning") %>
+    </p>
+  </section>
+
+  <section class="admin__section">
+    <h2><%= t(".funnel") %></h2>
+    <p class="muted"><%= t(".funnel_hint") %></p>
+    <ul class="usage-list">
+      <% @usage.funnel.each do |step| %>
+        <li class="usage-list__row">
+          <span class="usage-list__name"><%= t(".funnel_steps.#{step[:key]}") %></span>
+          <span class="usage-list__bar"><span style="width: <%= step[:percent] %>%"></span></span>
+          <span class="usage-list__value tabular-nums"><%= step[:people] %> · <%= step[:percent] %>%</span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <div class="usage__grid">
+    <section class="admin__section">
+      <h2><%= t(".time_per_person") %></h2>
+      <% time = @usage.time_per_person %>
+      <p class="muted"><%= t(".time_hint", avg: usage_duration(time[:avg_seconds]), median: usage_duration(time[:median_seconds])) %></p>
+      <%= render "admin/usage/bars", rows: time[:buckets].map { { name: t(".buckets.#{_1[:key]}"), people: _1[:people] } }.reject { _1[:people].zero? } %>
+    </section>
+
+    <section class="admin__section">
+      <h2><%= t(".returned") %></h2>
+      <% returned = @usage.returned %>
+      <%= render "admin/usage/bars", rows: [ { name: t(".two_days"), people: returned[:two_days] }, { name: t(".seven_days"), people: returned[:seven_days] } ].reject { _1[:people].zero? } %>
+      <p class="muted"><%= t(".of_people", count: returned[:people]) %></p>
+    </section>
+
+    <section class="admin__section">
+      <h2><%= t(".landing") %></h2>
+      <% landing = @usage.landing %>
+      <%= render "admin/usage/bars", rows: [ { name: t(".landing_visitors"), people: landing[:visitors] },
+            { name: t(".access_requests"), people: landing[:access_requests] }, { name: t(".new_accounts"), people: landing[:accounts] } ].reject { _1[:people].zero? } %>
+    </section>
+
+    <section class="admin__section">
+      <h2><%= t(".devices") %></h2>
+      <%= render "admin/usage/bars", rows: @usage.devices %>
+    </section>
+
+    <section class="admin__section">
+      <h2><%= t(".countries") %></h2>
+      <%= render "admin/usage/bars", rows: @usage.countries %>
+    </section>
+
+    <section class="admin__section">
+      <h2><%= t(".regions") %></h2>
+      <%= render "admin/usage/bars", rows: @usage.regions %>
+    </section>
+
+    <section class="admin__section">
+      <h2><%= t(".referrers") %></h2>
+      <%= render "admin/usage/bars", rows: @usage.referrers %>
+    </section>
+  </div>
+
+  <section class="admin__section">
+    <h2><%= t(".features") %></h2>
+    <% if (features = @usage.features).any? %>
+      <table class="admin__table">
+        <thead><tr><th><%= t(".action") %></th><th class="usage__num"><%= t(".times") %></th><th class="usage__num"><%= t(".people") %></th><th class="usage__num"><%= t(".failed") %></th></tr></thead>
+        <tbody>
+          <% features.each do |row| %>
+            <tr><td><code><%= row[:name] %></code></td><td class="usage__num tabular-nums"><%= row[:count] %></td><td class="usage__num tabular-nums"><%= row[:people] %></td><td class="usage__num tabular-nums"><%= row[:failed] %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="muted"><%= t(".empty") %></p>
+    <% end %>
+  </section>
+
+  <section class="admin__section">
+    <h2><%= t(".failures") %></h2>
+    <p class="muted"><%= t(".failures_hint") %></p>
+    <% if (failures = @usage.failures).any? %>
+      <table class="admin__table">
+        <thead><tr><th><%= t(".action") %></th><th class="usage__num"><%= t(".times") %></th><th class="usage__num"><%= t(".people") %></th><th><%= t(".statuses") %></th><th><%= t(".fields") %></th></tr></thead>
+        <tbody>
+          <% failures.each do |row| %>
+            <tr>
+              <td><code><%= row[:name] %></code></td>
+              <td class="usage__num tabular-nums"><%= row[:count] %></td>
+              <td class="usage__num tabular-nums"><%= row[:people] %></td>
+              <td class="tabular-nums"><%= row[:statuses].map { |status, n| "#{status} ×#{n}" }.join(", ") %></td>
+              <td><%= row[:fields].map { |field, n| "#{field} ×#{n}" }.join(", ") %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="muted"><%= t(".no_failures") %></p>
+    <% end %>
+  </section>
+
+  <section class="admin__section">
+    <h2><%= t(".pages") %></h2>
+    <% if (pages = @usage.pages).any? %>
+      <table class="admin__table">
+        <thead><tr><th><%= t(".page") %></th><th class="usage__num"><%= t(".views") %></th><th class="usage__num"><%= t(".people") %></th></tr></thead>
+        <tbody>
+          <% pages.each do |row| %>
+            <tr><td><code><%= row[:page] %></code></td><td class="usage__num tabular-nums"><%= row[:views] %></td><td class="usage__num tabular-nums"><%= row[:people] %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="muted"><%= t(".empty") %></p>
+    <% end %>
+  </section>
+</div>

@@ -1,0 +1,15 @@
+<%# Lista nome → pessoas com barra proporcional (país, aparelho, origem…). %>
+<% if rows.any? %>
+  <% peak = rows.map { _1[:people] }.max %>
+  <ul class="usage-list">
+    <% rows.each do |row| %>
+      <li class="usage-list__row" title="<%= row[:name] %>: <%= row[:people] %>">
+        <span class="usage-list__name"><%= row[:name] %></span>
+        <span class="usage-list__bar"><span style="width: <%= (row[:people] * 100.0 / peak).round %>%"></span></span>
+        <span class="usage-list__value tabular-nums"><%= row[:people] %></span>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="muted"><%= t("admin.usage.show.empty") %></p>
+<% end %>

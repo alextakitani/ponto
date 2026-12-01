@@ -88,3 +88,119 @@
 .admin__confirm summary::-webkit-details-marker {
   display: none;
 }
+
+/* Painel de uso (/admin/usage — porte do NestHQ, 01/12/2026). */
+.usage__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.usage__periods {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.usage__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+
+.usage__kpi {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3);
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--radius-sm);
+}
+
+.usage__kpi-value {
+  font-size: var(--text-xl, 1.5rem);
+  font-weight: 600;
+}
+
+.usage__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  column-gap: var(--space-5, 2rem);
+}
+
+.usage__num {
+  text-align: right;
+}
+
+.usage-days {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 8rem;
+}
+
+.usage-days__col {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  height: 100%;
+}
+
+.usage-days__new,
+.usage-legend__swatch--new {
+  background-color: var(--color-accent);
+}
+
+.usage-days__returning,
+.usage-legend__swatch--returning {
+  background-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
+.usage-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.usage-legend__swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+
+.usage-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.usage-list__row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 12rem) 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.usage-list__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usage-list__bar {
+  height: 0.5rem;
+  background-color: var(--color-surface-sunken);
+  border-radius: 999px;
+}
+
+.usage-list__bar span {
+  display: block;
+  height: 100%;
+  background-color: var(--color-accent);
+  border-radius: inherit;
+}

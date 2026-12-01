@@ -80,3 +80,6 @@ gem "jbuilder"
 gem "caxlsx", "~> 4.5"
 
 gem "csv", "~> 3.3"
+
+# Uso do app medido no servidor (painel /admin/usage — porte do NestHQ, 01/12/2026).
+gem "ahoy_matey", "~> 5.5"
