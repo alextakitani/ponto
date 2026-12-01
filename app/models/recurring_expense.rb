@@ -42,7 +42,35 @@ class RecurringExpense < ApplicationRecord
     end
   end
 
+  # Prévia (Q81, opção A de 01/12): os meses do período que a regra ainda vai gerar,
+  # com o valor ESTIMADO pela cotação de hoje. Não grava nada; não entra nos totais
+  # nem no export — só na tela e na previsão. nil no valor = cotação indisponível.
+  Scheduled = Data.define(:recurring_expense, :spent_on, :amount_cents, :currency)
+
+  def scheduled_within(first_date, last_date, today:, rate_lookup: ExchangeRate.method(:cached_fetch))
+    return [] if client.archived?
+
+    month_ends = []
+    month_end = generated_through.next_day.end_of_month
+    while month_end <= last_date
+      month_ends << month_end if month_end >= first_date && month_end >= today
+      month_end = month_end.next_day.end_of_month
+    end
+    return [] if month_ends.empty?
+
+    estimate = estimated_amount_cents(today, rate_lookup)
+    month_ends.map { Scheduled.new(self, _1, estimate, client.currency) }
+  end
+
   private
+    def estimated_amount_cents(today, rate_lookup)
+      return amount_cents if currency == client.currency
+
+      if (rate = rate_lookup.call(from: currency, to: client.currency, on: today))
+        ExchangeRate.convert(amount_cents, from: currency, to: client.currency, rate: rate)
+      end
+    end
+
     def build_expense_for(month_end, rate_lookup)
       expenses.build(user: user, client: client, description: description, spent_on: month_end,
         source_amount_cents: amount_cents, source_currency: currency).tap { _1.resolve_amount(rate_lookup) }

@@ -119,4 +119,25 @@ class RecurringExpenseTest < ActiveSupport::TestCase
     assert_not recurring.valid?
     assert recurring.errors.include?(:amount)
   end
+
+  test "prévia: o mês corrente ainda não gerado, estimado pela cotação de hoje" do
+    recurring = rule
+    scheduled = recurring.scheduled_within(Date.new(2026, 11, 1), Date.new(2026, 11, 30), today: Date.new(2026, 11, 10), rate_lookup: @rate)
+
+    assert_equal [ [ Date.new(2026, 11, 30), 9179, "EUR" ] ], scheduled.map { [ _1.spent_on, _1.amount_cents, _1.currency ] }
+  end
+
+  test "prévia some depois que o mês foi gerado, e não existe pra mês passado" do
+    recurring = rule
+    recurring.generate_due_expenses(today: Date.new(2026, 11, 30), rate_lookup: @rate)
+
+    assert_empty recurring.scheduled_within(Date.new(2026, 11, 1), Date.new(2026, 11, 30), today: Date.new(2026, 11, 30), rate_lookup: @rate)
+    assert_empty rule.scheduled_within(Date.new(2026, 10, 1), Date.new(2026, 10, 31), today: Date.new(2026, 11, 10), rate_lookup: @rate)
+  end
+
+  test "prévia sem cotação fica sem valor" do
+    scheduled = rule.scheduled_within(Date.new(2026, 11, 1), Date.new(2026, 11, 30), today: Date.new(2026, 11, 10), rate_lookup: ->(**) { nil })
+
+    assert_nil scheduled.sole.amount_cents
+  end
 end

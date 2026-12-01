@@ -788,6 +788,8 @@ en:
   reports:
     expenses:
       pending: "pending"
+      scheduled: "scheduled"
+      estimated: "≈ %{amount}"
       delete_confirm: "Delete this month’s expense? The recurrence won’t recreate it."
     index:
       title: "Reports"

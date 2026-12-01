@@ -11,6 +11,31 @@
     </tr>
   </thead>
   <tbody>
+    <%# Prévia: o que a regra ainda vai lançar no período, valor estimado. %>
+    <% scheduled.each do |item| %>
+      <tr class="report-expenses__scheduled">
+        <td class="tabular-nums"><%= l(item.spent_on, format: :numeric) %></td>
+        <td><%= item.recurring_expense.client.name %></td>
+        <td>
+          <%= item.recurring_expense.description %>
+          <span class="muted report-expenses__source"><%= Money.new(item.recurring_expense.amount_cents, item.recurring_expense.currency).format %></span>
+        </td>
+        <td class="report-summary__num tabular-nums">
+          <% if item.amount_cents %>
+            <span class="muted"><%= t("reports.expenses.estimated", amount: Money.new(item.amount_cents, item.currency).format) %></span>
+          <% end %>
+          <span class="tag-badge"><%= t("reports.expenses.scheduled") %></span>
+        </td>
+        <td>
+          <div class="report-expenses__actions">
+            <%= link_to edit_recurring_expense_path(item.recurring_expense), class: "btn btn--quiet btn--sm" do %>
+              <%= icon("pencil", class: "icon--sm") %>
+              <%= t("common.actions.edit") %>
+            <% end %>
+          </div>
+        </td>
+      </tr>
+    <% end %>
     <% expenses.each do |expense| %>
       <tr id="<%= dom_id(expense) %>">
         <td class="tabular-nums"><%= l(expense.spent_on, format: :numeric) %></td>

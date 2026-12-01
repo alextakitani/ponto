@@ -989,3 +989,8 @@
   justify-content: flex-end;
   gap: var(--space-1);
 }
+
+/* Prévia (ainda não lançada): mais apagada que a despesa real. */
+.report-expenses__scheduled {
+  color: var(--color-text-subtle);
+}

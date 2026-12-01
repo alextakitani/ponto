@@ -68,4 +68,16 @@ class Report::ExpensesTest < ActiveSupport::TestCase
       assert_equal without.amounts["EUR"] + 9179, with.forecast.amounts["EUR"]
     end
   end
+
+  test "prévia da regra fica fora dos totais e do export" do
+    @client.recurring_expenses.create!(user: @user, description: "Claude", amount: "50", currency: "EUR", generated_through: Date.new(2026, 10, 31))
+
+    travel_to(Time.utc(2026, 11, 10, 15)) do
+      report = report()
+
+      assert_equal [ 5000 ], report.scheduled_expenses.map(&:amount_cents)
+      assert_equal({ "EUR" => 20000 + 9179 }, report.totals.amounts)
+      assert_equal 2, Report::Export.new(report).rows_matrix.size
+    end
+  end
 end

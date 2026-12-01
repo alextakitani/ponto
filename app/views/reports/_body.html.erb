@@ -41,7 +41,7 @@
 
   <%# Página única (07/07): resumo em cima, detalhado embaixo. Período vazio ganha UM
       empty-state aqui — os partials assumem rows presentes (senão empilharia dois). %>
-  <% if @report.rows.any? || @report.expenses.any? %>
+  <% if @report.rows.any? || @report.expenses.any? || @report.scheduled_expenses.any? %>
   <% if @report.rows.any? %>
     <%# Wrapper do report_day_controller: precisa enxergar o gráfico de barras (no
         Summary) E a tabela Detailed pra sincronizar destaque barra ↔ linhas do dia. %>
@@ -59,10 +59,10 @@
   <% end %>
 
   <%# Despesas repassadas ao cliente (Q81): linhas só de dinheiro, fora do tempo. %>
-  <% if @report.expenses.any? %>
+  <% if @report.expenses.any? || @report.scheduled_expenses.any? %>
     <section class="report-section" aria-labelledby="report-expenses-title">
       <h2 id="report-expenses-title"><%= t("reports.sections.expenses") %></h2>
-      <%= render "reports/expenses", expenses: @report.expenses %>
+      <%= render "reports/expenses", expenses: @report.expenses, scheduled: @report.scheduled_expenses %>
     </section>
   <% end %>
   <% else %>

@@ -64,12 +64,23 @@ class Report
     @forecast = Forecast.build(
       rows: rows,
       period: period,
-      today: Time.current.in_time_zone(time_zone).to_date,
+      today: today,
       time_zone: time_zone
     )
-    # Despesas já lançadas somam ao previsto sem projeção (valor fixo, não ritmo).
-    @forecast&.add_fixed(Totals.from([], expenses: expenses).amounts)
+    # Despesas já lançadas e as previstas somam ao previsto sem projeção (valor fixo,
+    # não ritmo). Prévia sem cotação conta zero.
+    @forecast&.add_fixed(Totals.from([], expenses: expenses + scheduled_expenses).amounts)
     @forecast
+  end
+
+  # Despesas que as regras ainda vão gerar dentro do período (Q81, prévia): valor
+  # estimado pela cotação de hoje. FORA dos totais e do export (não é fato); somam
+  # só na previsão.
+  def scheduled_expenses
+    @scheduled_expenses ||= filters
+      .apply_to_expenses(user.recurring_expenses.includes(:client))
+      .flat_map { _1.scheduled_within(period.first_date, period.last_date, today: today) }
+      .sort_by(&:spent_on)
   end
 
   private
@@ -105,6 +116,10 @@ class Report
           amounts: totals.amounts
         )
       end
+    end
+
+    def today
+      Time.current.in_time_zone(time_zone).to_date
     end
 
     def time_zone

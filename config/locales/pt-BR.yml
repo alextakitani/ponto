@@ -786,6 +786,8 @@ pt-BR:
   reports:
     expenses:
       pending: "pendente"
+      scheduled: "previsto"
+      estimated: "≈ %{amount}"
       delete_confirm: "Apagar esta despesa do mês? A recorrência não a recria."
     index:
       title: "Relatórios"

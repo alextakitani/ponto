@@ -55,6 +55,16 @@ class ExpensesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "o relatório do mês corrente mostra a prévia da regra" do
+    @client.recurring_expenses.create!(user: @user, description: "Hosting", amount: "10", currency: "EUR", generated_through: Date.new(2026, 11, 30))
+
+    travel_to Time.utc(2026, 12, 1, 12) do
+      get reports_path
+      assert_response :success
+      assert_select ".report-expenses__scheduled"
+    end
+  end
+
   test "corrigir o valor volta pro relatório de origem" do
     get edit_expense_path(@expense, return_to: "/reports?period=last_month")
     assert_response :success

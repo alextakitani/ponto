@@ -21,6 +21,14 @@ module ExchangeRate
     nil
   end
 
+  # Pra ESTIMATIVA na tela (despesa ainda não gerada): mesma cotação, cacheada por
+  # dia — o relatório não refaz HTTP a cada render.
+  def cached_fetch(from:, to:, on:)
+    Rails.cache.fetch([ "exchange_rate", from, to, on.iso8601 ], expires_in: 6.hours, skip_nil: true) do
+      fetch(from: from, to: to, on: on)
+    end
+  end
+
   # Taxa positiva do corpo JSON, em BigDecimal (nunca Float); nil se ausente/inválida.
   def parse(body, to:)
     rate = JSON.parse(body.to_s, decimal_class: BigDecimal).dig("rates", to)
