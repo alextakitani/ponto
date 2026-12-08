@@ -56,6 +56,22 @@ class TrackerUiTest < ActionDispatch::IntegrationTest
     assert_select "[data-day='2026-07-02'] [data-entry-id='#{running.id}']", count: 0
   end
 
+  test "total do dia com timer rodando conta ao vivo (stopwatch ancorado em agora − total)" do
+    @user.update!(time_zone: "UTC")
+    @user.time_entries.create!(description: "Parada", started_at: Time.utc(2026, 7, 2, 8, 0, 0), ended_at: Time.utc(2026, 7, 2, 9, 0, 0))
+    @user.time_entries.create!(description: "Rodando", started_at: Time.utc(2026, 7, 2, 10, 0, 0))
+    @user.time_entries.create!(description: "Ontem", started_at: Time.utc(2026, 7, 1, 8, 0, 0), ended_at: Time.utc(2026, 7, 1, 9, 0, 0))
+
+    travel_to Time.utc(2026, 7, 2, 10, 30, 0) do
+      get home_path
+    end
+
+    assert_select "#day-2026-07-02-totals .tracker-day__total[data-controller='stopwatch']", text: "01:30:00" do |el|
+      assert_equal Time.utc(2026, 7, 2, 9, 0, 0), Time.iso8601(el.first["data-stopwatch-started-at-value"])
+    end
+    assert_select "#day-2026-07-01-totals .tracker-day__total[data-controller='stopwatch']", count: 0
+  end
+
   test "barra ociosa renderiza descrição, projeto e tags" do
     @user.tags.create!(name: "Bug")
     get timer_path, headers: turbo_headers("timer_bar")
