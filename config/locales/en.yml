@@ -355,7 +355,6 @@ en:
         recent: "Recent"
       timer:
         stop: "Stop"
-        stop_hint: "Stops the running timer"
         start: "Start"
         start_hint: "Focuses the timer description"
       navigation:
@@ -808,16 +807,19 @@ en:
   timers:
     create:
       started: "Timer started."
-      already_running: "Timer is already running."
+      already_running: "A timer is already running for this client."
       already_running_json: "timer is already running"
     destroy:
       discarded: "Timer discarded."
       stopped: "Timer stopped."
       not_found: "timer not found"
+      ambiguous: "More than one timer is running. Choose which one to stop."
+      ambiguous_json: "more than one timer is running, pass the id of the one to stop"
     bar:
       running: "Timer running"
       start: "Start"
       stop: "Stop"
+      start_another: "Start another timer"
   time_entries:
     overlap_badge: "⚠ overlap"
     overlap_badge_title: "This entry overlaps another"
@@ -993,6 +995,7 @@ en:
       invalid: "is invalid"
       inclusion: "is not included in the list"
       overlap: "conflicts with another existing entry (%{range})"
+      timer_running: "A timer is already running for this client"
   activerecord:
     errors:
       messages:

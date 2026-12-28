@@ -353,7 +353,6 @@ pt-BR:
         recent: "Recentes"
       timer:
         stop: "Parar"
-        stop_hint: "Finaliza o timer em andamento"
         start: "Iniciar"
         start_hint: "Foca a descrição do timer"
       navigation:
@@ -806,16 +805,19 @@ pt-BR:
   timers:
     create:
       started: "Timer iniciado."
-      already_running: "Timer já está rodando."
+      already_running: "Já há um timer rodando para este cliente."
       already_running_json: "timer já está rodando"
     destroy:
       discarded: "Timer descartado."
       stopped: "Timer parado."
       not_found: "timer não encontrado"
+      ambiguous: "Há mais de um timer rodando. Escolha qual parar."
+      ambiguous_json: "há mais de um timer rodando, informe o id do que deve parar"
     bar:
       running: "Timer em andamento"
       start: "Iniciar"
       stop: "Parar"
+      start_another: "Iniciar outro timer"
   time_entries:
     overlap_badge: "⚠ sobrepõe"
     overlap_badge_title: "Esta entrada se sobrepõe a outra"
@@ -996,6 +998,7 @@ pt-BR:
       invalid: "não é válido"
       inclusion: "não está incluído na lista"
       overlap: "conflita com outra entrada já registrada (%{range})"
+      timer_running: "Já há um timer rodando para este cliente"
   activerecord:
     errors:
       messages:

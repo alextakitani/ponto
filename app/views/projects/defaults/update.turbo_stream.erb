@@ -8,10 +8,10 @@
   <%= render partial: "projects/project", collection: @projects, as: :project %>
 <% end %>
 
-<% unless @running_timer %>
+<% unless running_timers.exists? %>
   <%# update, não replace: preserva os atributos do frame do layout (permanent/src/sync). %>
   <%= turbo_stream.update "timer_bar" do %>
-    <%= render "timers/bar", time_entry: nil, form_time_entry: TimeEntry.new %>
+    <%= render "timers/bar", form_time_entry: TimeEntry.new %>
   <% end %>
 <% end %>
 

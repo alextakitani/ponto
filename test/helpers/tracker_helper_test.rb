@@ -69,7 +69,7 @@ class TrackerHelperTest < ActionView::TestCase
   end
 
   private
-    TrackerEntry = Struct.new(:id, :started_at, :ended_at)
+    TrackerEntry = Struct.new(:id, :started_at, :ended_at, :project)
 
     def tracker_entry(id, started_at, ended_at)
       TrackerEntry.new(id, Time.zone.parse(started_at), Time.zone.parse(ended_at))

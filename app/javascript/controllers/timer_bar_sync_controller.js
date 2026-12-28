@@ -30,7 +30,7 @@ export default class extends Controller {
     // animação pra reiniciar (a barra fica estável entre telas).
     this.settle = (event) => {
       if (event.animationName !== "timer-bar-enter") return
-      this.element.querySelector(".timer-bar--enter")?.classList.remove("timer-bar--enter")
+      event.target.closest(".timer-bar--enter")?.classList.remove("timer-bar--enter")
     }
     this.element.addEventListener("animationend", this.settle)
   }

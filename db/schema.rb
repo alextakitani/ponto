@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
   create_table "access_requests", force: :cascade do |t|
     t.string "email", null: false
     t.string "name"
@@ -249,12 +249,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.boolean "billable", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index "user_id, COALESCE(project_id, 0)", name: "index_time_entries_running_per_user_and_project", unique: true, where: "ended_at IS NULL"
     t.index ["project_id"], name: "index_time_entries_on_project_id"
     t.index ["task_id"], name: "index_time_entries_on_task_id"
     t.index ["user_id", "ended_at"], name: "index_time_entries_finished_on_user_id_and_ended_at", where: "ended_at IS NOT NULL"
     t.index ["user_id", "started_at"], name: "index_time_entries_on_user_id_and_started_at"
     t.index ["user_id"], name: "index_time_entries_on_user_id"
-    t.index ["user_id"], name: "index_time_entries_running_per_user", unique: true, where: "ended_at IS NULL"
   end
 
   create_table "users", force: :cascade do |t|

@@ -24,7 +24,6 @@ module TimeEntries
             render "time_entries/report_reload"
           else
             load_tracker_day_groups
-            @current_timer = authorized_scope(TimeEntry.all).find_by(ended_at: nil)
             render "time_entries/splits/create"
           end
         end
@@ -67,7 +66,6 @@ module TimeEntries
           render "time_entries/report_reload", status: :unprocessable_entity
         else
           load_tracker_day_groups
-          @current_timer = authorized_scope(TimeEntry.all).find_by(ended_at: nil)
           render "time_entries/splits/create", status: :unprocessable_entity
         end
       end

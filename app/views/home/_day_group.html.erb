@@ -2,7 +2,7 @@
   <header class="tracker-day__header">
     <h2><%= tracker_day_label(day_group[:date]) %></h2>
     <%= render "home/day_totals", date: day_group[:date], amounts: day_group[:amounts], total_seconds: day_group[:total_seconds],
-          running: day_group[:entries].any? { !it.ended_at? } %>
+          running: day_group[:entries].count { !it.ended_at? } %>
   </header>
 
   <div id="day-<%= day_group[:date] %>-entries" class="tracker-day__entries">

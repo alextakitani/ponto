@@ -1,7 +1,8 @@
 # Sessão atômica de trabalho (Fatia 3.1). Vive na bolha do `user` (Q23) e carrega um
 # snapshot histórico da rate/moeda efetiva do projeto no momento do save (Q10/Q11).
-# Pode rodar (`ended_at` nil) ou estar finalizada; o timer único por user é garantido
-# no BANCO pelo índice parcial e tratado na API no controller.
+# Pode rodar (`ended_at` nil) ou estar finalizada. No máximo uma rodando por CLIENTE
+# (Q82; sem cliente conta como um balde só), validado aqui; o índice parcial do banco
+# segura a race do submit duplicado.
 class TimeEntry < ApplicationRecord
   DEFAULT_CURRENCY = "BRL"
 
@@ -30,6 +31,7 @@ class TimeEntry < ApplicationRecord
   validates :currency, presence: true
   validate :ended_at_after_started_at
   validate :no_overlap, if: :validate_overlap?
+  validate :one_running_timer_per_client, if: :validate_running_timer?
   validate :project_belongs_to_user
   validate :task_belongs_to_user
   validate :task_matches_project
@@ -59,6 +61,7 @@ class TimeEntry < ApplicationRecord
     end
   end
 
+  # Só dentro do MESMO cliente: clientes diferentes podem correr em paralelo (Q82).
   def overlapping_entries
     return TimeEntry.none if user_id.blank? || started_at.blank?
 
@@ -66,7 +69,7 @@ class TimeEntry < ApplicationRecord
     # cujo fim venha depois do nosso start se sobrepõe. Sem isto, editar o started_at
     # de um timer contornava a validação (a sobreposição do log entrava aqui — a
     # 10346 teve o start arrastado 55s pra dentro da 10345 finalizada).
-    scope = user.time_entries.where.not(id: id).where.not(ended_at: nil)
+    scope = same_client_entries.where.not(ended_at: nil)
     if ended_at.present?
       scope.where("? < time_entries.ended_at AND time_entries.started_at < ?", started_at, ended_at)
     else
@@ -111,6 +114,8 @@ class TimeEntry < ApplicationRecord
     end
   end
 
+  scope :running, -> { where(ended_at: nil) }
+
   # Filtro por intervalo sobre `started_at` (usado no GET /time_entries JSON): a
   # entry pertence inteira ao instante do seu `started_at` (Q6, sem fatiar). `until`
   # é FIM EXCLUSIVO (`<`) de propósito — a fronteira do próximo período (ex.: a
@@ -124,6 +129,18 @@ class TimeEntry < ApplicationRecord
       if ended_at.present? && started_at.present? && ended_at <= started_at
         errors.add(:ended_at, :after_started_at)
       end
+    end
+
+    def same_client_entries
+      user.time_entries.where.not(id: id).left_joins(:project).where(projects: { client_id: project&.client_id })
+    end
+
+    def validate_running_timer?
+      ended_at.nil? && (new_record? || will_save_change_to_project_id? || will_save_change_to_ended_at?)
+    end
+
+    def one_running_timer_per_client
+      errors.add(:base, :timer_running) if user && same_client_entries.running.exists?
     end
 
     def validate_overlap?

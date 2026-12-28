@@ -20,7 +20,7 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
-  helper_method :command_palette_current_timer, :command_palette_recent_time_entries, :pending_access_requests_count
+  helper_method :running_timers, :command_palette_recent_time_entries, :pending_access_requests_count
 
   # Teto de paginação da API JSON: TODO endpoint de coleção é paginado (LIMIT/OFFSET
   # no SQL) — sem isso um histórico grande puxava o array inteiro (ex.: 3319 entries
@@ -49,10 +49,12 @@ class ApplicationController < ActionController::Base
       response.headers["X-Prev-Page"] = pagy.previous.to_s if pagy.previous
     end
 
-    def command_palette_current_timer
-      return unless Current.user
+    # Timers rodando, o mais recente primeiro (no máximo um por cliente — Q82). Sem
+    # memo: a barra e a palette renderizam DEPOIS do start/stop e leem o estado novo.
+    def running_timers
+      return TimeEntry.none unless Current.user
 
-      @command_palette_current_timer ||= authorized_scope(TimeEntry.all).find_by(ended_at: nil)
+      authorized_scope(TimeEntry.all).running.includes(project: :client).order(started_at: :desc, id: :desc)
     end
 
     def command_palette_recent_time_entries

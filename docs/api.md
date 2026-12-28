@@ -80,13 +80,13 @@ claro aparece uma única vez.
 
 ## 3. Timer (resource singular)
 
-Invariante: no máximo 1 timer por usuário, reforçada por índice parcial único
-(`index_time_entries_running_per_user WHERE ended_at IS NULL`,
-`db/schema.rb:181`).
+Invariante: no máximo 1 timer por **cliente** (sem projeto e projeto sem cliente
+contam como um só). Clientes diferentes podem rodar em paralelo.
 
 ### `GET /timer`
 
-200 com o entry rodando, ou `null` (literal) se não houver.
+200 com o entry rodando (o mais recente, se houver vários), ou `null` (literal) se
+não houver. Todos: `GET /time_entries?running=true`.
 
 ```json
 {
@@ -116,16 +116,19 @@ Body (tudo opcional): `{"timer": {"project_id": 7, "task_id": 3, "description": 
 | Situação | HTTP | Body |
 |---|---|---|
 | Sucesso | 201 | entry completo |
-| Timer já rodando (inclusive race no índice) | 409 | `{"error": "timer is already running"}` |
+| Timer do mesmo cliente já rodando (inclusive race no índice) | 409 | `{"error": "timer is already running"}` |
 | Validação | 422 | `{"errors": [...]}` |
 
-### `DELETE /timer`
+### `DELETE /timer?id=42`
+
+`id` é opcional com um timer só e obrigatório com mais de um.
 
 | Situação | HTTP | Body |
 |---|---|---|
 | Parado com duração > 0 | 200 | entry completo finalizado |
 | Duração = 0 (entry destruído) | 204 | — |
-| Sem timer | 404 | `{"error": "timer not found"}` |
+| Sem timer (ou `id` não está rodando) | 404 | `{"error": "timer not found"}` |
+| Mais de um rodando e sem `id` | 409 | `{"error": "more than one timer is running, pass the id of the one to stop"}` |
 
 ## 4. Time Entries
 
