@@ -25,7 +25,7 @@ class ApplicationController < ActionController::Base
   # Teto de paginação da API JSON: TODO endpoint de coleção é paginado (LIMIT/OFFSET
   # no SQL) — sem isso um histórico grande puxava o array inteiro (ex.: 3319 entries
   # + N+1 de taggings numa request só). `?limit=` sobrescreve o default até o teto;
-  # acima disso o Pagy clampa via `max_limit` (ninguém reabre o buraco com limit=999999).
+  # acima disso o Pagy clampa via `client_limit` (ninguém reabre o buraco com limit=999999).
   JSON_PAGE_LIMIT_DEFAULT = 50
   JSON_PAGE_LIMIT_MAX = 100
 
@@ -33,9 +33,9 @@ class ApplicationController < ActionController::Base
     # Pagina uma relação pra resposta JSON: aplica LIMIT/OFFSET no SQL via Pagy 43 e
     # expõe os metadados em HEADERS (o body segue array puro — não quebra clientes
     # que esperam array). O Pagy 43 lê `?page=`/`?limit=` do request sozinho; passar
-    # `max_limit` liga o override por `?limit=` e clampa no teto de uma vez só.
+    # `client_limit` liga o override por `?limit=` e clampa no teto de uma vez só.
     def paginate_json(relation, default_limit: JSON_PAGE_LIMIT_DEFAULT)
-      pagy, records = pagy(:offset, relation, limit: default_limit, max_limit: JSON_PAGE_LIMIT_MAX)
+      pagy, records = pagy(:offset, relation, limit: default_limit, client_limit: JSON_PAGE_LIMIT_MAX)
       set_pagination_headers(pagy)
       records
     end
