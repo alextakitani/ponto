@@ -13,7 +13,7 @@ convite.
 
 ## Stack
 
-- **Ruby 4.0** · **Rails 8.1** · **Hotwire** (Turbo + Stimulus)
+- **Ruby 4.1** · **Rails 8.1** · **Hotwire** (Turbo + Stimulus)
 - **SQLite** — backup é copiar um arquivo
 - **importmap** — sem build de JS, sem Node no runtime
 - **PWA** responsiva (mesma UI no desktop e no mobile)
@@ -85,7 +85,7 @@ access.
 
 ### Stack
 
-- **Ruby 4.0** · **Rails 8.1** · **Hotwire** (Turbo + Stimulus)
+- **Ruby 4.1** · **Rails 8.1** · **Hotwire** (Turbo + Stimulus)
 - **SQLite** — backup is copying one file
 - **importmap** — no JS build, no Node at runtime
 - **PWA** responsive (same UI on desktop and mobile)
