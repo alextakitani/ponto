@@ -6,10 +6,13 @@
   <% if (amount = tracker_day_amounts(amounts)) %>
     <span class="tracker-day__amount tabular-nums"><%= amount %></span>
   <% end %>
-  <%# Dia com timer rodando: o total segue contando (stopwatch ancorado em agora − total). %>
-  <% if local_assigns[:running] %>
+  <%# Dia com timer rodando: o total segue contando (stopwatch ancorado em agora − total). Com N
+      rodando ele anda N vezes mais rápido, então a âncora divide por N. %>
+  <% running = local_assigns[:running].to_i %>
+  <% if running.positive? %>
     <span class="tracker-day__total tabular-nums" data-controller="stopwatch"
-          data-stopwatch-started-at-value="<%= (Time.current - total_seconds).iso8601 %>"><%= tracker_duration(total_seconds) %></span>
+          data-stopwatch-started-at-value="<%= (Time.current - total_seconds.fdiv(running)).iso8601(3) %>"
+          data-stopwatch-rate-value="<%= running %>"><%= tracker_duration(total_seconds) %></span>
   <% else %>
     <span class="tracker-day__total tabular-nums"><%= tracker_duration(total_seconds) %></span>
   <% end %>

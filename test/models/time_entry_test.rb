@@ -308,7 +308,43 @@ class TimeEntryTest < ActiveSupport::TestCase
     assert overlapping.errors[:started_at].any?
   end
 
-  test "índice único parcial barra dois timers rodando para o mesmo user" do
+  test "um timer rodando por cliente: clientes diferentes em paralelo, o mesmo não" do
+    acme = @user.clients.create!(name: "Acme")
+    site = @user.projects.create!(name: "Site", client: acme)
+    old_site = @user.projects.create!(name: "Site antigo", client: acme)
+    portal = @user.projects.create!(name: "Portal", client: @user.clients.create!(name: "Globex"))
+
+    @user.time_entries.create!(project: site, started_at: Time.current)
+    parallel = @user.time_entries.create!(project: portal, started_at: Time.current)
+    assert_equal 2, @user.time_entries.running.count
+
+    same_client = @user.time_entries.build(project: old_site, started_at: Time.current)
+    assert_not same_client.valid?
+    assert same_client.errors.of_kind?(:base, :timer_running)
+
+    # Trocar o projeto do que está rodando também não pode colidir.
+    parallel.project = old_site
+    assert_not parallel.valid?
+  end
+
+  test "projeto sem cliente e entry sem projeto dividem o mesmo balde de timer" do
+    @user.time_entries.create!(started_at: Time.current)
+
+    entry = @user.time_entries.build(project: @user.projects.create!(name: "Solto"), started_at: Time.current)
+    assert_not entry.valid?
+  end
+
+  test "clientes diferentes podem se sobrepor no horário" do
+    acme = @user.projects.create!(name: "Site", client: @user.clients.create!(name: "Acme"))
+    portal = @user.projects.create!(name: "Portal", client: @user.clients.create!(name: "Globex"))
+    nine = Time.utc(2026, 7, 2, 9, 0, 0)
+    @user.time_entries.create!(project: acme, started_at: nine, ended_at: nine + 1.hour)
+
+    assert @user.time_entries.build(project: portal, started_at: nine, ended_at: nine + 1.hour).valid?
+    assert_not @user.time_entries.build(project: acme, started_at: nine, ended_at: nine + 1.hour).valid?
+  end
+
+  test "índice único parcial barra dois timers rodando no mesmo projeto" do
     @user.time_entries.create!(started_at: Time.current)
 
     assert_raises ActiveRecord::RecordNotUnique do

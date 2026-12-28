@@ -46,6 +46,8 @@ module TrackerHelper
     overlapping_ids = Set.new
 
     finished_entries.combination(2) do |left, right|
+      # Clientes diferentes podem correr em paralelo (Q82).
+      next unless left.project&.client_id == right.project&.client_id
       next unless left.started_at < right.ended_at && right.started_at < left.ended_at
 
       overlapping_ids << left.id

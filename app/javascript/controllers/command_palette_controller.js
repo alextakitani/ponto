@@ -106,7 +106,10 @@ export default class extends Controller {
     this.previouslyFocused = null
     this.close()
     requestAnimationFrame(() => {
-      document.querySelector(".timer-bar--idle input[name='timer[description]']")?.focus()
+      const input = document.querySelector(".timer-bar--idle input[name='timer[description]']")
+      // Com um timer rodando o form mora num <details> recolhido.
+      input?.closest("details.timer-another")?.setAttribute("open", "")
+      input?.focus()
     })
   }
 

@@ -31,30 +31,29 @@
       <div id="command_palette_list" class="command-palette__groups" role="listbox" data-command-palette-target="list">
         <section class="command-palette__group" data-command-palette-target="group" role="presentation">
           <h2><%= t("shell.command.groups.timer") %></h2>
-          <% if command_palette_current_timer %>
-            <%= button_to timer_path, method: :delete,
+          <% running_timers.each do |time_entry| %>
+            <%= button_to timer_path(id: time_entry.id), method: :delete,
                   class: "command-palette__item",
-                  id: "command_palette_item_timer_stop",
+                  id: "command_palette_item_timer_stop_#{time_entry.id}",
                   role: "option",
                   aria: { selected: false },
                   params: (params[:page].present? ? { page: params[:page] } : {}),
-                  data: { command_palette_target: "item", command_palette_label: t("shell.command.search_terms.stop_timer") } do %>
+                  data: { command_palette_target: "item", command_palette_label: "#{t("shell.command.search_terms.stop_timer")} #{tracker_entry_project_name(time_entry)}" } do %>
               <span><%= t("shell.command.timer.stop") %></span>
-              <small><%= t("shell.command.timer.stop_hint") %></small>
+              <small><%= tracker_entry_project_name(time_entry) %> · <%= tracker_entry_description(time_entry) %></small>
             <% end %>
-          <% else %>
-            <button type="button"
-                id="command_palette_item_timer_start"
-                role="option"
-                aria-selected="false"
-                class="command-palette__item"
-                data-command-palette-target="item"
-                data-command-palette-label="<%= t("shell.command.search_terms.start_timer") %>"
-                data-action="command-palette#focusTimer">
-              <span><%= t("shell.command.timer.start") %></span>
-              <small><%= t("shell.command.timer.start_hint") %></small>
-            </button>
           <% end %>
+          <button type="button"
+              id="command_palette_item_timer_start"
+              role="option"
+              aria-selected="false"
+              class="command-palette__item"
+              data-command-palette-target="item"
+              data-command-palette-label="<%= t("shell.command.search_terms.start_timer") %>"
+              data-action="command-palette#focusTimer">
+            <span><%= t("shell.command.timer.start") %></span>
+            <small><%= t("shell.command.timer.start_hint") %></small>
+          </button>
         </section>
 
         <section class="command-palette__group" data-command-palette-target="group" role="presentation">

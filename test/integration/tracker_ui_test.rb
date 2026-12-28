@@ -182,6 +182,22 @@ class TrackerUiTest < ActionDispatch::IntegrationTest
     assert_equal Time.utc(2026, 7, 2, 12, 30, 0), running.reload.ended_at
   end
 
+  test "com dois timers a barra mostra os dois e parar um mantém o outro" do
+    site = @user.projects.create!(name: "Site", client: @user.clients.create!(name: "Acme"))
+    portal = @user.projects.create!(name: "Portal", client: @user.clients.create!(name: "Globex"))
+    first = @user.time_entries.create!(project: site, started_at: 1.hour.ago)
+    second = @user.time_entries.create!(project: portal, started_at: 1.minute.ago)
+
+    get timer_path, headers: turbo_headers("timer_bar")
+    assert_select ".timer-bar--running", count: 2
+    assert_select "form[action='#{timer_path(id: first.id)}']", count: 1
+
+    delete timer_path(id: first.id), headers: turbo_headers("timer_bar")
+    assert_response :success
+    assert_select %(turbo-stream[target="timer_bar"] .timer-bar--running), count: 1
+    assert_nil second.reload.ended_at
+  end
+
   # Regressão: deletar entry PARADA não pode reescrever a barra do timer — o
   # rewrite re-anima o conteúdo (barra "pula") e apaga o que estiver digitado.
   test "DELETE de entry parada via turbo não toca a barra do timer" do

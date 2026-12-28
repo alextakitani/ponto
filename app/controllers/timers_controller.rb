@@ -1,12 +1,13 @@
-# Timer singular atual (Fatia 3.1). Toda a lógica de start/stop mora AQUI:
-# `POST /timer` inicia, `DELETE /timer` para, e `GET /timer` sincroniza o estado
-# real do user logado. A invariante "um rodando por user" é reforçada no banco.
+# Timer (Fatia 3.1). Toda a lógica de start/stop mora AQUI: `POST /timer` inicia,
+# `DELETE /timer` para, e `GET /timer` sincroniza o estado real do user logado. No
+# máximo um rodando por CLIENTE (Q82): o GET devolve o mais recente, e o DELETE exige
+# `id` quando há mais de um — nunca adivinha qual parar.
 class TimersController < ApplicationController
   include TrackerData
   include EntryTags
 
   def show
-    @time_entry = current_timer
+    @time_entry = running_timers.first
     @form_time_entry = TimeEntry.new
 
     respond_to do |format|
@@ -24,54 +25,43 @@ class TimersController < ApplicationController
   def create
     authorize! TimeEntry, to: :create?
 
-    if current_timer
-      @time_entry = current_timer
-      @form_time_entry = nil
+    attrs = timer_params
+    # Sem project_id enviado, a barra web usa o projeto padrão ativo do usuário.
+    unless params.fetch(:timer, {}).key?(:project_id)
+      attrs[:project_id] = Current.user.active_default_project&.id
+    end
+    attrs[:started_at] = Time.current
+    @time_entry = authorized_scope(TimeEntry.all).new
+
+    if save_entry_with_tags(@time_entry, attrs)
+      load_tracker_day_groups
+      respond_to do |format|
+        format.turbo_stream { render :update, status: :created }
+        format.html { redirect_to home_path(page: tracker_page_param), notice: t("timers.create.started") }
+        format.json { render "time_entries/show", status: :created }
+      end
+    elsif @time_entry.errors.of_kind?(:base, :timer_running)
       render_timer_conflict
     else
-      attrs = timer_params
-      # Sem project_id enviado, a barra web usa o projeto padrão ativo do usuário.
-      unless params.fetch(:timer, {}).key?(:project_id)
-        attrs[:project_id] = Current.user.active_default_project&.id
-      end
-      attrs[:started_at] = Time.current
-      @time_entry = authorized_scope(TimeEntry.all).new
-
-      if save_entry_with_tags(@time_entry, attrs)
-        load_tracker_day_groups
-        @form_time_entry = nil
-        respond_to do |format|
-          format.turbo_stream { render :update, status: :created }
-          format.html { redirect_to home_path(page: tracker_page_param), notice: t("timers.create.started") }
-          format.json { render "time_entries/show", status: :created }
-        end
-      else
-        load_tracker_day_groups
-        @form_time_entry = @time_entry
-        invalid_entry = @time_entry
-        @time_entry = nil
-        respond_to do |format|
-          format.turbo_stream { render :update, status: :unprocessable_entity }
-          format.html { redirect_to home_path(page: tracker_page_param), alert: invalid_entry.errors.full_messages.to_sentence }
-          format.json { render_errors(invalid_entry) }
-        end
+      load_tracker_day_groups
+      @form_time_entry = @time_entry
+      respond_to do |format|
+        format.turbo_stream { render :update, status: :unprocessable_entity }
+        format.html { redirect_to home_path(page: tracker_page_param), alert: @time_entry.errors.full_messages.to_sentence }
+        format.json { render_errors(@time_entry) }
       end
     end
   rescue ActiveRecord::RecordNotUnique
-    @time_entry = current_timer
-    @form_time_entry = nil
     render_timer_conflict
   end
 
   def destroy
-    if @time_entry = current_timer
-      stopped_entry = @time_entry
-      stopped_at = Time.current
-      @time_entry.stop_at(stopped_at)
+    if params[:id].blank? && running_timers.many?
+      render_ambiguous_stop
+    elsif @time_entry = params[:id].present? ? running_timers.find_by(id: params[:id]) : running_timers.first
+      @time_entry.stop_at(Time.current)
       deleted = @time_entry.destroyed?
       load_tracker_day_groups
-      @current_timer = current_timer
-      @form_time_entry = nil
 
       respond_to do |format|
         format.turbo_stream { render :update }
@@ -82,7 +72,6 @@ class TimersController < ApplicationController
           if deleted
             head :no_content
           else
-            @time_entry = stopped_entry
             render "time_entries/show"
           end
         end
@@ -97,21 +86,26 @@ class TimersController < ApplicationController
   end
 
   private
-    def current_timer
-      authorized_scope(TimeEntry.all).find_by(ended_at: nil)
-    end
-
     def timer_params
       params.fetch(:timer, {}).permit(:project_id, :task_id, :description, tag_ids: [], new_tag_names: [])
     end
 
     def render_timer_conflict
-      flash.now[:alert] = t("timers.create.already_running")
+      render_conflict t("timers.create.already_running"), json: t("timers.create.already_running_json")
+    end
+
+    # Página velha (ou cliente da API) mandou parar sem dizer qual.
+    def render_ambiguous_stop
+      render_conflict t("timers.destroy.ambiguous"), json: t("timers.destroy.ambiguous_json")
+    end
+
+    def render_conflict(message, json:)
+      flash.now[:alert] = message
       load_tracker_day_groups
       respond_to do |format|
         format.turbo_stream { render :update, status: :conflict }
-        format.html { redirect_to home_path(page: tracker_page_param), alert: t("timers.create.already_running") }
-        format.json { render json: { error: t("timers.create.already_running_json") }, status: :conflict }
+        format.html { redirect_to home_path(page: tracker_page_param), alert: message }
+        format.json { render json: { error: json }, status: :conflict }
       end
     end
 

@@ -27,6 +27,8 @@ class TimeEntriesController < ApplicationController
     respond_to do |format|
       format.html { redirect_to home_path }
       format.json do
+        # `?running=true`: só os timers em andamento (até um por cliente — Q82).
+        relation = relation.running if params[:running] == "true"
         relation = apply_time_entry_range(relation) or return
         @time_entries = paginate_json(relation)
         render :index
@@ -119,7 +121,6 @@ class TimeEntriesController < ApplicationController
             # mas a barra fica com o conteúdo velho (bug do print). Só nesse caso:
             # editar uma entry PARADA não mexe na barra. Mesmo racional do destroy.
             @timer_bar_stale = @time_entry.ended_at.nil?
-            @current_timer = @time_entry if @timer_bar_stale
             render :update
           end
         end
@@ -162,7 +163,6 @@ class TimeEntriesController < ApplicationController
           render "time_entries/report_reload"
         else
           load_tracker_day_groups
-          @current_timer = authorized_scope(TimeEntry.all).find_by(ended_at: nil)
           render :destroy
         end
       end

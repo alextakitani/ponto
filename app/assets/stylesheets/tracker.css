@@ -397,6 +397,34 @@
   white-space: nowrap;
 }
 
+/* Timers em paralelo (um por cliente): cápsulas empilhadas + form recolhido. */
+.timer-stack {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.timer-another > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-subtle);
+  cursor: pointer;
+  list-style: none;
+}
+
+.timer-another > summary::-webkit-details-marker {
+  display: none;
+}
+
+.timer-another > summary:hover {
+  color: var(--color-text);
+}
+
+.timer-another[open] > summary {
+  margin-bottom: var(--space-2);
+}
+
 /* Texto só pra leitores de tela (mesmo clip do .timer-bar__label). */
 .timer-bar__sr {
   position: absolute;

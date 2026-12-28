@@ -6,7 +6,7 @@
     replace: preserva os atributos do frame do layout (permanent/src/sync). %>
 <% if @timer_bar_stale %>
   <%= turbo_stream.update "timer_bar" do %>
-    <%= render "timers/bar", time_entry: @current_timer, form_time_entry: nil %>
+    <%= render "timers/bar", form_time_entry: nil %>
   <% end %>
 <% end %>
 

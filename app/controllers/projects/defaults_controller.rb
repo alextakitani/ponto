@@ -35,7 +35,6 @@ module Projects
       def render_default_change(notice)
         # MESMA ordenação da index (ProjectsController#index): Nameable.alphabetical.
         @projects = authorized_scope(Project.all).active.includes(:client).alphabetical
-        @running_timer = authorized_scope(TimeEntry.all).exists?(ended_at: nil)
         flash.now[:notice] = notice
         render "projects/defaults/update"
       end

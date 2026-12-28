@@ -25,6 +25,10 @@ module EntryTags
         saved = true
       end
       saved
+    rescue ActiveRecord::RecordInvalid => error
+      # Race: outro request gravou entre o `valid?` e o `save!` (ex.: start duplicado).
+      raise unless error.record == time_entry
+      false
     end
 
     def sync_tags(time_entry, tag_ids:, new_tag_names:)

@@ -155,6 +155,33 @@ class TimerJsonTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "dois clientes em paralelo: start, lista, stop por id e recusa de stop ambíguo" do
+    site = @user.projects.create!(name: "Site", client: @user.clients.create!(name: "Acme"))
+    portal = @user.projects.create!(name: "Portal", client: @user.clients.create!(name: "Globex"))
+    first = @user.time_entries.create!(project: site, started_at: 1.hour.ago)
+
+    post timer_path, headers: bearer(@write), params: { timer: { project_id: portal.id } }, as: :json
+    assert_response :created
+    second_id = response.parsed_body["id"]
+
+    get time_entries_path(running: true), headers: bearer(@read), as: :json
+    assert_equal [ second_id, first.id ], response.parsed_body.pluck("id")
+
+    delete timer_path, headers: bearer(@write), as: :json
+    assert_response :conflict
+    assert_equal 2, @user.time_entries.running.count
+
+    delete timer_path(id: first.id), headers: bearer(@write), as: :json
+    assert_response :success
+    assert_equal first.id, response.parsed_body["id"]
+    assert_equal [ second_id ], @user.time_entries.running.ids
+
+    # Id de um timer já parado: 404, sem parar o outro.
+    delete timer_path(id: first.id), headers: bearer(@write), as: :json
+    assert_response :not_found
+    assert_equal 1, @user.time_entries.running.count
+  end
+
   private
     def bearer(token)
       { "Authorization" => "Bearer #{token.token}" }

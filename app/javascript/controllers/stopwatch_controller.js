@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static values = { startedAt: String }
+  // rate: quantos timers somam neste relógio (total do dia com dois rodando = 2).
+  static values = { startedAt: String, rate: { type: Number, default: 1 } }
 
   connect() {
     this.render = this.render.bind(this)
@@ -15,7 +16,7 @@ export default class extends Controller {
 
   render() {
     const startedAt = new Date(this.startedAtValue)
-    const elapsedSeconds = Math.max(Math.floor((Date.now() - startedAt.getTime()) / 1000), 0)
+    const elapsedSeconds = Math.max(Math.floor((Date.now() - startedAt.getTime()) / 1000 * this.rateValue), 0)
 
     this.element.textContent = this.format(elapsedSeconds)
   }
