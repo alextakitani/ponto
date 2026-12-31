@@ -30,19 +30,12 @@
   margin-bottom: 0;
 }
 
-.report-header__controls {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
 /* --- Barra de período (Q53) ------------------------------------------------- */
 .report-period {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  flex: 1;
   min-width: 0;
 }
 
@@ -128,26 +121,116 @@
   width: auto;
 }
 
-/* --- Filtros finos (Q54) ---------------------------------------------------- */
+/* --- Filtros: clientes à vista + painel (Q54) -------------------------------- */
+/* Âncora do painel, que abre flutuando sob a fileira inteira sem empurrar nada. */
 .report-filters {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.report-filters__group {
   flex: none;
+  margin-left: auto;
+}
+
+.report-clients {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   min-width: 0;
 }
 
-/* Painel aberto: o form (item do flex de controles) desce pra uma linha própria
-   com largura total — senão o grid interno (minmax 12rem) transborda pra fora do
-   form, que fechado tem só a largura do chip "Filtros". */
-.report-filters:has(.report-filters__group[open]) {
-  flex-basis: 100%;
+.report-clients[hidden] {
+  display: none;
+}
+
+/* Chip-checkbox: o checkbox nativo fica visível (estado não depende só de cor). */
+.report-client {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading);
+  color: var(--color-text);
+  text-decoration: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.report-client:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+.report-client input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.report-client__name {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-client__hours {
+  font-weight: var(--weight-normal);
+  color: var(--color-text-subtle);
+}
+
+/* Fatia do tempo do período, como um traço na base do chip. */
+.report-client::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--share, 0%);
+  height: 2px;
+  background-color: var(--color-border-strong);
+}
+
+.report-client--active,
+.report-client:has(:checked) {
+  border-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+.report-client:has(:checked)::after {
+  background-color: var(--color-accent);
+}
+
+/* O anel de foco é do chip; o checkbox de dentro abre mão do anel global. */
+.report-client:has(:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.report-client input:focus {
+  box-shadow: none;
 }
 
 .report-filters__summary {
   cursor: pointer;
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
+  line-height: var(--leading);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -166,7 +249,14 @@
   background-color: var(--color-accent);
 }
 
+/* z-index: acima da barra de lote (5) e da tab bar (10), como os menus ⋮. */
 .report-filters__body {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 11;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
   gap: var(--space-4);
@@ -771,17 +861,13 @@
     font-size: var(--text-xl);
   }
 
-  .report-header__controls {
-    flex-wrap: wrap;
+  /* Presets viram display:contents — nav, chips e Personalizado fluem JUNTOS num
+     único wrap denso (feedback do dono 07/07: cada grupo numa linha lia solto). */
+  .report-period {
     gap: var(--space-2);
   }
 
-  /* Grupos viram display:contents — nav, chips de preset, Personalizado e Filtros
-     fluem JUNTOS num único wrap denso. Antes cada grupo caía numa linha própria e
-     a tela lia como botões soltos (feedback do dono 07/07). */
-  .report-period,
-  .report-period__presets,
-  .report-filters {
+  .report-period__presets {
     display: contents;
   }
 
@@ -794,15 +880,22 @@
     flex: 1;
   }
 
-  /* Painéis abertos ganham a linha inteira (os flex items agora são os próprios
-     details, por causa do display:contents nos grupos). */
-  .report-filters__group[open] {
-    flex-basis: 100%;
+  /* Clientes numa fileira só, que rola de lado; Filtros fica fixo à direita. O
+     padding/margin de 3px evita que o overflow corte o anel de foco. */
+  .report-filters {
+    gap: var(--space-2);
   }
 
-  /* O chip Filtros alinha altura/padding com os presets (grupo coeso). */
-  .report-filters__summary {
-    padding: var(--space-1) var(--space-3);
+  .report-clients {
+    flex-wrap: nowrap;
+    margin: -3px;
+    padding: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .report-client__name {
+    max-width: 9rem;
   }
 
   .report-period__custom-form {

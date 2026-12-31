@@ -142,6 +142,24 @@ class ReportsTest < ActionDispatch::IntegrationTest
     assert_select "tr#report-day-2026-07-10[tabindex='-1'][data-date='2026-07-10']", count: 1
   end
 
+  test "filtro rápido de cliente mantém os outros clientes à vista, com as horas do período" do
+    acme, exato = %w[ Acme Exato ].map { |name| @user.clients.create!(name: name) }
+    create_entry(started: Time.utc(2026, 7, 10, 12, 0), ended: Time.utc(2026, 7, 10, 14, 0),
+      project: @user.projects.create!(name: "A", client: acme))
+    create_entry(started: Time.utc(2026, 7, 11, 12, 0), ended: Time.utc(2026, 7, 11, 13, 0),
+      project: @user.projects.create!(name: "E", client: exato))
+
+    get reports_path(client_ids: [ acme.id ])
+
+    assert_response :success
+    assert_select "[data-total='duration']", text: /02:00:00/
+    assert_select "#report_clients input[name='client_ids[]']", count: 2
+    assert_select "#report_clients input[value='#{acme.id}'][checked]", count: 1
+    assert_select "#report_clients input[value='#{exato.id}'][checked]", count: 0
+    # Trocar pra um período personalizado não perde o cliente marcado.
+    assert_select ".report-period__custom-form input[name='client_ids[]'][value='#{acme.id}']", count: 1
+  end
+
   test "param legado view não é preservado nos links da tela" do
     get reports_path(view: "detailed")
 

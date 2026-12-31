@@ -56,6 +56,11 @@ class Report
     @groups ||= Grouping.new(rows: rows, group_by: group_by).groups
   end
 
+  # Clientes do filtro rápido, com as horas de cada um.
+  def client_facets
+    @client_facets ||= ClientFacets.new(self)
+  end
+
   # Previsão de fechamento (27/07/2026): só existe com o período EM ABERTO. nil quando
   # não se aplica — a view checa presença. Memoiza inclusive o nil (`defined?`).
   def forecast

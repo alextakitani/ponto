@@ -28,14 +28,11 @@
     </details>
   </div>
 
-  <div class="report-header__controls">
-    <%# Barra de período: setas ‹ › + presets + custom (Q53). GET pra que tudo viaje na URL. %>
-    <%= render "reports/period_bar", period: @period %>
+  <%# QUANDO: setas ‹ › + presets + custom (Q53). GET pra que tudo viaje na URL. %>
+  <%= render "reports/period_bar", report: @report, period: @period %>
 
-    <%# Filtros finos (Q54): dimensões multi-select + billable + description. %>
-    <%= render "reports/filters", report: @report, filter_options: @filter_options %>
-  </div>
-
+  <%# O QUÊ: clientes à vista + painel com os filtros finos (Q54). %>
+  <%= render "reports/filters", report: @report, filter_options: @filter_options %>
 </header>
 
 <%= render "reports/body" %>

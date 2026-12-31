@@ -22,6 +22,11 @@ class Report
         !billable.nil? || description.present?
     end
 
+    # O mesmo recorte sem a dimensão cliente (que tem filtro próprio na tela).
+    def without_clients
+      self.class.new(project_ids:, task_ids:, tag_ids:, billable:, description:)
+    end
+
     def initialize(client_ids: [], project_ids: [], task_ids: [], tag_ids: [], billable: nil, description: nil)
       @client_ids = Array(client_ids).map(&:to_s).reject(&:blank?)
       @project_ids = Array(project_ids).map(&:to_s).reject(&:blank?)

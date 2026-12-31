@@ -1,32 +1,32 @@
-<%# Filtros finos (Q54): dimensões multi-select (só o que existe no período) + billable
+<%# Filtros (Q54) num form só: chips de cliente sempre à vista (aplicam no change) +
+    painel com o resto. data-turbo-action=replace na MESMA rota = page refresh com
+    morph: marcar vários clientes seguidos não perde scroll nem foco.
+    Painel: dimensões multi-select (só o que existe no período) + billable
     + description contains + dimensão de agrupamento (Summary). GET → viaja na URL.
     OR dentro da dimensão (multi-select), AND entre. %>
-<%= form_with url: reports_path, method: :get, class: "report-filters" do |form| %>
+<%= form_with url: reports_path, method: :get, class: "report-filters",
+      data: { controller: "settings-select", turbo_action: "replace" } do |form| %>
   <%# Reemite o período RESOLVIDO (form GET descarta a query string atual — sem isto,
       aplicar filtro resetava pro preset default; mesmo bug-família das setas 07/07). %>
   <% report_period_params(report.period).compact.each do |name, value| %>
     <%= form.hidden_field name, value: value %>
   <% end %>
 
-  <%# Indicador de filtro ativo (Q54): quando alguma das 6 dimensões está aplicada,
-      o botão ganha um ponto de acento + o estado --active. Só formatação (agrupamento/
-      rounding) NÃO acende — é filtro de dados que conta. %>
-  <details class="report-filters__group">
-    <summary class="report-filters__summary<%= " report-filters__summary--active" if report.filters.any? %>"
-             aria-label="<%= report.filters.any? ? t("reports.filters.active") : t("reports.filters.title") %>">
+  <%= render "reports/client_filter", report: report %>
+
+  <%# Indicador de filtro ativo (Q54): quando alguma dimensão DO PAINEL está aplicada
+      (cliente se vê nos chips), o botão ganha um ponto de acento + o estado --active.
+      Só formatação (agrupamento/rounding) NÃO acende — é filtro de dados que conta. %>
+  <% panel_active = report.filters.without_clients.any? %>
+  <details class="report-filters__group" data-controller="menu">
+    <summary class="report-filters__summary<%= " report-filters__summary--active" if panel_active %>"
+             aria-label="<%= panel_active ? t("reports.filters.active") : t("reports.filters.title") %>">
       <%= t("reports.filters.title") %>
-      <% if report.filters.any? %>
+      <% if panel_active %>
         <span class="report-filters__indicator" aria-hidden="true"></span>
       <% end %>
     </summary>
     <div class="report-filters__body">
-      <label class="report-filters__field">
-        <span class="muted"><%= t("common.labels.client") %></span>
-        <%= form.select :client_ids,
-              options_for_select(filter_options.clients.map { |o| [ o.label, o.id ] }, report.filters.client_ids),
-              {}, multiple: true, size: 4 %>
-      </label>
-
       <label class="report-filters__field">
         <span class="muted"><%= t("common.labels.project") %></span>
         <%= form.select :project_ids,
@@ -88,8 +88,8 @@
 
       <div class="report-filters__actions">
         <%= form.submit t("common.actions.apply"), class: "btn btn--sm" %>
-        <%# Limpar = zera FILTROS, preserva o período em que o usuário está. %>
-        <%= link_to t("common.actions.clear"), reports_path(report_period_params(report.period).compact), class: "btn btn--quiet btn--sm" %>
+        <%# Limpar = zera o PAINEL; período e clientes marcados ficam. %>
+        <%= link_to t("common.actions.clear"), reports_path(report_period_params(report.period).compact.merge(client_ids: report.filters.client_ids)), class: "btn btn--quiet btn--sm" %>
       </div>
     </div>
   </details>

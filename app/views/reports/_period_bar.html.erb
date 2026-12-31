@@ -25,6 +25,10 @@
   <details class="report-period__custom" <%= "open" if period.custom? %>>
     <summary class="report-preset <%= "report-preset--active" if period.custom? %>"><%= t("reports.period.custom_toggle") %></summary>
     <%= form_with url: reports_path, method: :get, class: "report-period__custom-form" do |form| %>
+      <%# Os filtros correntes vão junto — form GET descarta a query string atual. %>
+      <% to_form_params(report_context_params(report).except(:period, :from, :to)).each do |param| %>
+        <%= hidden_field_tag param[:name], param[:value], id: nil %>
+      <% end %>
       <%= form.hidden_field :period, value: "custom" %>
       <%= form.date_field :from, value: period.first_date.iso8601, "aria-label": t("reports.period.from") %>
       <span class="muted" aria-hidden="true">–</span>
