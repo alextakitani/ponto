@@ -875,6 +875,8 @@ en:
     filters:
       title: "Filters"
       active: "Filters applied"
+      clients_aria: "Filter by client"
+      all_clients: "All"
       description_contains: "Description contains"
       search_placeholder: "search…"
       group_by: "Group by"

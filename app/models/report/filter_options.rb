@@ -1,7 +1,8 @@
 class Report
   # Opções dos seletores de filtro (Q54): "o que EXISTE no período", não o catálogo
   # ativo inteiro. Derivadas das rows JÁ carregadas do relatório (sem query nova) —
-  # inclui os baldes "(sem projeto)"/"(sem cliente)" quando há entry solto no período.
+  # inclui o balde "(sem projeto)" quando há entry solto no período. Cliente não está
+  # aqui: tem filtro próprio na tela (ClientFacets).
   #
   # ⚠️ As opções olham o período MAS ignoram os filtros já aplicados de MESMA dimensão
   # seria o ideal (facetado); no 1º corte usamos as rows filtradas (mais simples,
@@ -18,14 +19,6 @@ class Report
         real: @rows.filter_map(&:project).uniq(&:id).map { |p| Option.new(id: p.id, label: p.name) },
         none_when: @rows.any? { |r| r.project.nil? },
         none_label: I18n.t("reports.empty_group_labels.project")
-      )
-    end
-
-    def clients
-      options_for(
-        real: @rows.filter_map(&:client).uniq(&:id).map { |c| Option.new(id: c.id, label: c.name) },
-        none_when: @rows.any? { |r| r.client.nil? },
-        none_label: I18n.t("reports.empty_group_labels.client")
       )
     end
 

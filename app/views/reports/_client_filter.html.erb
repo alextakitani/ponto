@@ -1,0 +1,23 @@
+<%# Filtro rápido de cliente: chips-checkbox dentro do form de filtros, aplicados no
+    change. Nenhum marcado = todos. O id é alvo do report_reload (as horas mudam quando
+    uma entry é editada na tabela). O traço na base é a fatia de tempo do cliente. %>
+<% facets = report.client_facets %>
+<%= tag.div id: "report_clients", class: "report-clients", role: "group", hidden: !facets.any?,
+      aria: { label: t("reports.filters.clients_aria") },
+      data: { action: "change->settings-select#submit" } do %>
+  <%= link_to reports_path(report_context_params(report).except(:client_ids)),
+        class: class_names("report-client", "report-client--active": report.filters.client_ids.empty?),
+        aria: { current: ("true" if report.filters.client_ids.empty?) },
+        data: { turbo_action: "replace" } do %>
+    <span class="report-client__name"><%= t("reports.filters.all_clients") %></span>
+    <span class="report-client__hours tabular-nums"><%= report_duration_compact(facets.total_seconds) %></span>
+  <% end %>
+
+  <% facets.to_a.each do |facet| %>
+    <label class="report-client" style="--share: <%= facet.share %>%" title="<%= facet.label %>">
+      <%= check_box_tag "client_ids[]", facet.id, facet.selected, id: "report_client_#{facet.id}" %>
+      <span class="report-client__name"><%= facet.label %></span>
+      <span class="report-client__hours tabular-nums"><%= report_duration_compact(facet.duration_seconds) %></span>
+    </label>
+  <% end %>
+<% end %>

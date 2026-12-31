@@ -8,6 +8,11 @@
   <%= render "reports/body" %>
 <% end %>
 
+<%# As horas nos chips de cliente moram no header, fora do `report_body`. %>
+<%= turbo_stream.replace "report_clients" do %>
+  <%= render "reports/client_filter", report: @report %>
+<% end %>
+
 <%# Flash (toast): erro de split (corte inválido) usa flash.now — sem isto o alerta
     nunca aparece porque #flash fica FORA do wrapper `report_body`. %>
 <%= turbo_stream.replace "flash" do %>
